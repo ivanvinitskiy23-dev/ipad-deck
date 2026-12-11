@@ -1,6 +1,6 @@
 /* Qwiqly Hardware Panel Deck app shell — ES5 (iPad 2 / iOS 9 Safari) */
 (function () {
-  var APP_VER = 103;
+  var APP_VER = 104;
   var GC = window.GadgetCore;
 
   var lastVolume = 50;
