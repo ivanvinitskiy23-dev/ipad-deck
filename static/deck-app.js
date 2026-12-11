@@ -613,7 +613,7 @@
     el.innerHTML = "";
     var ranges = [];
     var labels = (day && day.labels) ? day.labels : [];
-    var i, r, h, start, end, offMins, overlap, ch, cls, span, sep;
+    var i, r, h, start, end, offMins, overlap, cls, span, sep;
     for (i = 0; i < labels.length; i++) {
       r = parsePowerLabelRange(labels[i]);
       if (r) ranges.push(r);
@@ -622,8 +622,7 @@
     for (h = 0; h < 24; h++) {
       if (h > 0 && (h % 6) === 0) {
         sep = document.createElement("span");
-        sep.className = "h-sep";
-        sep.textContent = "·";
+        sep.className = "pw-gap";
         el.appendChild(sep);
       }
       start = h * 60;
@@ -633,13 +632,12 @@
         overlap = Math.min(end, ranges[i][1]) - Math.max(start, ranges[i][0]);
         if (overlap > 0) offMins += overlap;
       }
-      if (offMins >= 45) { ch = "░"; cls = "h-off"; }
-      else if (offMins >= 15) { ch = "▒"; cls = "h-half"; }
-      else { ch = "█"; cls = "h-on"; }
+      if (offMins >= 45) cls = "pw-seg h-off";
+      else if (offMins >= 15) cls = "pw-seg h-half";
+      else cls = "pw-seg h-on";
       span = document.createElement("span");
       span.className = cls;
       if (isToday && h === nowH) span.className = cls + " h-now";
-      span.textContent = ch;
       el.appendChild(span);
     }
   }
@@ -650,7 +648,7 @@
     if (today && today.labels && today.labels.length) {
       return "далі " + compactSlotLabel(today.labels[0]) + (p.group ? (" · " + p.group) : "");
     }
-    return p.sub || ("група " + (p.group || "45.1"));
+    return p.sub || ("група " + (p.group || "46.1"));
   }
 
   function setPowerCardClass(p) {

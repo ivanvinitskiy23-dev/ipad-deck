@@ -797,14 +797,14 @@
 
   /* ===== Power outages (Kyiv · Yasno primary + DTEK backup) ===== */
   var POWER_KEY = "kissaten_power_cfg";
-  var POWER_CACHE_KEY = "kissaten_power_cache_v3";
+  var POWER_CACHE_KEY = "kissaten_power_cache_v4";
   var POWER_SCHED_KEY = "kissaten_power_sched_v1";
   var DEFAULT_POWER = {
     city: "Київ",
     street: "вул. Здолбунівська",
     house: "11б",
     houseDtek: "11/Б",
-    group: "45.1",
+    group: "46.1",
     regionId: "25",
     dsoId: "902",
     warnMin: 15
@@ -1264,11 +1264,30 @@
     } else {
       xhrGetJsonCascade(plannedUrl, loadPlanned);
     }
-    xhrGetJsonCascade(probableUrl, function (data) {
+    var hubProbable = "";
+    try {
+      if (canUseHubApi()) hubProbable = apiUrl("/api/power/yasno/probable");
+    } catch (eHP) {}
+    function loadProbable(data) {
       probableGroups = extractProbableGroups(data, cfg.regionId, cfg.dsoId);
       left--;
       finish();
-    });
+    }
+    if (hubProbable) {
+      xhrGet(hubProbable, 10000, function (txt) {
+        try {
+          var wrap = JSON.parse(txt);
+          if (wrap && wrap.ok && wrap.data) loadProbable(wrap.data);
+          else xhrGetJsonCascade(probableUrl, loadProbable);
+        } catch (e2) {
+          xhrGetJsonCascade(probableUrl, loadProbable);
+        }
+      }, function () {
+        xhrGetJsonCascade(probableUrl, loadProbable);
+      });
+    } else {
+      xhrGetJsonCascade(probableUrl, loadProbable);
+    }
     setTimeout(function () {
       if (sent) return;
       left = 0;

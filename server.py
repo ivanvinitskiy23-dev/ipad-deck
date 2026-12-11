@@ -1497,7 +1497,7 @@ def status_payload() -> dict:
 POWER_STREET = os.environ.get("IPAD_DECK_POWER_STREET", "вул. Здолбунівська")
 POWER_HOUSE = os.environ.get("IPAD_DECK_POWER_HOUSE", "11/Б")
 POWER_CITY = os.environ.get("IPAD_DECK_POWER_CITY", "м. Київ")
-POWER_GROUP = os.environ.get("IPAD_DECK_POWER_GROUP", "45.1")
+POWER_GROUP = os.environ.get("IPAD_DECK_POWER_GROUP", "46.1")
 _dtek_cache: dict = {"t": 0.0, "data": None}
 _dtek_lock = threading.Lock()
 
@@ -2410,6 +2410,21 @@ def fetch_yasno_planned_raw() -> dict:
     return out
 
 
+def fetch_yasno_probable_raw() -> dict:
+    """Full Yasno probable-outages JSON (hub proxy for the iPad client)."""
+    url = "https://app.yasno.ua/api/blackout-service/public/shutdowns/probable-outages?regionId=25&dsoId=902"
+    code, body, _ = _http_text(url, timeout=12.0)
+    if code != 200:
+        return {"ok": False, "error": "yasno_http"}
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        return {"ok": False, "error": "yasno_json"}
+    if not isinstance(data, dict):
+        return {"ok": False, "error": "yasno_shape"}
+    return {"ok": True, "data": data}
+
+
 class DeckHandler(SimpleHTTPRequestHandler):
     # Old iOS Safari often hangs on HTTP/1.1 keep-alive.
     protocol_version = "HTTP/1.0"
@@ -2497,6 +2512,8 @@ class DeckHandler(SimpleHTTPRequestHandler):
                 self._json(200, fetch_dtek_power())
             elif path == "/api/power/yasno/planned":
                 self._json(200, fetch_yasno_planned_raw())
+            elif path == "/api/power/yasno/probable":
+                self._json(200, fetch_yasno_probable_raw())
             elif path == "/api/cs/status":
                 group = (qs.get("group") or ["live"])[0]
                 force = (qs.get("refresh") or ["0"])[0] in ("1", "true", "yes")
