@@ -2714,46 +2714,23 @@ def _tg_active_window_title() -> str:
 def _tg_capture_screen_jpeg(all_monitors: bool = True) -> bytes | None:
     if platform.system() != "Windows":
         return None
-    import tempfile
-    fd, tmp_name = tempfile.mkstemp(suffix=".jpg", prefix="tg_screen_")
-    os.close(fd)
-    tmp_path = Path(tmp_name)
-    esc = str(tmp_path).replace("'", "''")
-    bounds_expr = (
-        "[System.Windows.Forms.SystemInformation]::VirtualScreen"
-        if all_monitors
-        else "[System.Windows.Forms.Screen]::PrimaryScreen.Bounds"
-    )
-    ps_script = (
-        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
-        f"$b = {bounds_expr}; "
-        "$bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height); "
-        "$g = [System.Drawing.Graphics]::FromImage($bmp); "
-        "$g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size); "
-        "$enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }; "
-        "$ep = New-Object System.Drawing.Imaging.EncoderParameters(1); "
-        "$ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 72L); "
-        f"$bmp.Save('{esc}', $enc, $ep); "
-        "$g.Dispose(); $bmp.Dispose();"
-    )
     try:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_script],
-            capture_output=True,
-            timeout=15,
-            check=False,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        if tmp_path.exists() and tmp_path.stat().st_size > 100:
-            return tmp_path.read_bytes()
-        return None
+        import io
+        from PIL import ImageGrab
+        img = ImageGrab.grab(all_screens=all_monitors)
+        if img.mode != "RGB":
+            img = img.convert("RGB")
+        # Resize only if huge (e.g. dual 4K) so Telegram upload stays instant
+        max_w = 1920
+        if img.width > max_w:
+            new_h = int(img.height * (max_w / float(img.width)))
+            img = img.resize((max_w, max(1, new_h)))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=78, optimize=True)
+        data = buf.getvalue()
+        return data if len(data) > 100 else None
     except Exception:
         return None
-    finally:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
 
 
 def _tg_menu_markup() -> dict:
