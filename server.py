@@ -2639,13 +2639,13 @@ def _tg_load_config() -> dict | None:
 def _tg_api_call(token: str, method: str, payload: dict | None = None, timeout: float = 35.0) -> dict | None:
     url = f"https://api.telegram.org/bot{token}/{method}"
     body = json.dumps(payload or {}).encode("utf-8") if payload is not None else b""
-    req = urllib.request.Request(
+    req = Request(
         url,
         data=body if payload is not None else None,
         headers={"Content-Type": "application/json"} if payload is not None else {},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8", errors="replace"))
     except Exception:
         return None
@@ -2679,13 +2679,13 @@ def _tg_send_photo(token: str, chat_id: int, jpeg_bytes: bytes, caption: str = "
     parts.append(f"--{boundary}--\r\n".encode("utf-8"))
     body = b"".join(parts)
     url = f"https://api.telegram.org/bot{token}/sendPhoto"
-    req = urllib.request.Request(
+    req = Request(
         url,
         data=body,
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=25.0) as resp:
+        with urlopen(req, timeout=25.0) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
             return bool(data.get("ok"))
     except Exception:
