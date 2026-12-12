@@ -801,9 +801,9 @@
   var POWER_SCHED_KEY = "kissaten_power_sched_v1";
   var DEFAULT_POWER = {
     city: "Київ",
-    street: "вул. Здолбунівська",
-    house: "11б",
-    houseDtek: "11/Б",
+    street: "",
+    house: "",
+    houseDtek: "",
     group: "46.1",
     regionId: "25",
     dsoId: "902",

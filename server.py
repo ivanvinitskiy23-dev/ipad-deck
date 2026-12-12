@@ -1493,11 +1493,24 @@ def status_payload() -> dict:
     }
 
 
-# Fixed home address for POWER card (Kyiv).
-POWER_STREET = os.environ.get("IPAD_DECK_POWER_STREET", "вул. Здолбунівська")
-POWER_HOUSE = os.environ.get("IPAD_DECK_POWER_HOUSE", "11/Б")
-POWER_CITY = os.environ.get("IPAD_DECK_POWER_CITY", "м. Київ")
-POWER_GROUP = os.environ.get("IPAD_DECK_POWER_GROUP", "46.1")
+# Home address for POWER card (loaded from local .power_config.json — never committed).
+def _load_power_config() -> dict:
+    cfg_path = ROOT / ".power_config.json"
+    if cfg_path.exists():
+        try:
+            data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {}
+
+
+_POWER_CFG = _load_power_config()
+POWER_STREET = os.environ.get("IPAD_DECK_POWER_STREET", str(_POWER_CFG.get("street") or ""))
+POWER_HOUSE = os.environ.get("IPAD_DECK_POWER_HOUSE", str(_POWER_CFG.get("house") or ""))
+POWER_CITY = os.environ.get("IPAD_DECK_POWER_CITY", str(_POWER_CFG.get("city") or "м. Київ"))
+POWER_GROUP = os.environ.get("IPAD_DECK_POWER_GROUP", str(_POWER_CFG.get("group") or "46.1"))
 _dtek_cache: dict = {"t": 0.0, "data": None}
 _dtek_lock = threading.Lock()
 
@@ -1559,13 +1572,16 @@ def _dtek_hour_map_to_labels(hour_map: dict | None) -> list[str]:
 
 
 def _dtek_pick_house(data: dict) -> tuple[str | None, dict | None]:
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or not POWER_HOUSE:
         return None, None
-    for key in (POWER_HOUSE, "11/Б", "11Б", "11б", "11b", "11B", "11"):
+    raw = POWER_HOUSE.strip()
+    norm = raw.replace(" ", "").replace("/", "").lower()
+    candidates = [raw, raw.replace("/", ""), raw.replace("/", "").lower(), raw.replace("/", "").upper()]
+    for key in candidates:
         if key in data and isinstance(data[key], dict):
             return key, data[key]
     for k, v in data.items():
-        if "11" in str(k).replace(" ", "") and isinstance(v, dict):
+        if isinstance(v, dict) and str(k).replace(" ", "").replace("/", "").lower() == norm:
             return str(k), v
     return None, None
 

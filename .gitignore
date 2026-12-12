@@ -8,8 +8,9 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Local Telegram bot secrets (NEVER commit!)
+# Local Telegram bot & power address secrets (NEVER commit!)
 .tg_config.json
+.power_config.json
 
 # LibreHardwareMonitor binaries (hub downloads v0.9.6 on first run if missing)
 # Runtime .config is local noise — ship .example + README only.
