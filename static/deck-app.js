@@ -1,6 +1,6 @@
 /* Qwiqly Hardware Panel Deck app shell — ES5 (iPad 2 / iOS 9 Safari) */
 (function () {
-  var APP_VER = 104;
+  var APP_VER = 105;
   var GC = window.GadgetCore;
 
   var lastVolume = 50;
@@ -1988,6 +1988,11 @@
     if (typeof mutedFlag === "boolean") isMuted = mutedFlag;
     else if (v === 0) isMuted = true;
     if (volValueEl) volValueEl.textContent = (isMuted ? "MUTE · " : "") + v + "%";
+    var meterFill = document.getElementById("volMeterFill");
+    if (meterFill) {
+      meterFill.style.width = (isMuted ? 0 : v) + "%";
+      meterFill.className = isMuted ? "vol-meter-fill muted" : "vol-meter-fill";
+    }
     var presets = document.querySelectorAll(".vol-preset");
     var muteOn = isMuted || v === 0;
     var hit = muteOn ? -1 : nearestPreset(v);

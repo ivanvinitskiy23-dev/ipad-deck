@@ -2606,6 +2606,364 @@ def open_firewall_hint(port: int) -> None:
         pass
 
 
+def _tg_load_config() -> dict | None:
+    cfg_path = ROOT / ".tg_config.json"
+    if not cfg_path.exists():
+        return None
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    token = str(data.get("bot_token") or "").strip()
+    raw_ids = data.get("allowed_user_ids")
+    if raw_ids is None and data.get("allowed_user_id") is not None:
+        raw_ids = [data.get("allowed_user_id")]
+    allowed: set[int] = set()
+    if isinstance(raw_ids, list):
+        for x in raw_ids:
+            try:
+                allowed.add(int(str(x).strip()))
+            except (TypeError, ValueError):
+                pass
+    if not token or not allowed:
+        return None
+    return {
+        "token": token,
+        "allowed": allowed,
+        "all_monitors": bool(data.get("capture_all_monitors", True)),
+    }
+
+
+def _tg_api_call(token: str, method: str, payload: dict | None = None, timeout: float = 35.0) -> dict | None:
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    body = json.dumps(payload or {}).encode("utf-8") if payload is not None else b""
+    req = urllib.request.Request(
+        url,
+        data=body if payload is not None else None,
+        headers={"Content-Type": "application/json"} if payload is not None else {},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+    except Exception:
+        return None
+
+
+def _tg_send_photo(token: str, chat_id: int, jpeg_bytes: bytes, caption: str = "") -> bool:
+    boundary = "----IpadDeckTgBoundary9f3c"
+    parts: list[bytes] = []
+
+    def add_field(name: str, val: str) -> None:
+        parts.append(
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="{name}"\r\n\r\n'
+                f"{val}\r\n"
+            ).encode("utf-8")
+        )
+
+    add_field("chat_id", str(chat_id))
+    if caption:
+        add_field("caption", caption[:1000])
+    parts.append(
+        (
+            f"--{boundary}\r\n"
+            'Content-Disposition: form-data; name="photo"; filename="screen.jpg"\r\n'
+            "Content-Type: image/jpeg\r\n\r\n"
+        ).encode("utf-8")
+        + jpeg_bytes
+        + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    body = b"".join(parts)
+    url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25.0) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            return bool(data.get("ok"))
+    except Exception:
+        return False
+
+
+def _tg_active_window_title() -> str:
+    if platform.system() != "Windows":
+        return ""
+    try:
+        import ctypes
+        user32 = ctypes.windll.user32
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd:
+            return ""
+        length = user32.GetWindowTextLengthW(hwnd)
+        if length <= 0:
+            return ""
+        buf = ctypes.create_unicode_buffer(length + 1)
+        user32.GetWindowTextW(hwnd, buf, length + 1)
+        return buf.value.strip()
+    except Exception:
+        return ""
+
+
+def _tg_capture_screen_jpeg(all_monitors: bool = True) -> bytes | None:
+    if platform.system() != "Windows":
+        return None
+    import tempfile
+    fd, tmp_name = tempfile.mkstemp(suffix=".jpg", prefix="tg_screen_")
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    esc = str(tmp_path).replace("'", "''")
+    bounds_expr = (
+        "[System.Windows.Forms.SystemInformation]::VirtualScreen"
+        if all_monitors
+        else "[System.Windows.Forms.Screen]::PrimaryScreen.Bounds"
+    )
+    ps_script = (
+        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
+        f"$b = {bounds_expr}; "
+        "$bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height); "
+        "$g = [System.Drawing.Graphics]::FromImage($bmp); "
+        "$g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size); "
+        "$enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }; "
+        "$ep = New-Object System.Drawing.Imaging.EncoderParameters(1); "
+        "$ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 72L); "
+        f"$bmp.Save('{esc}', $enc, $ep); "
+        "$g.Dispose(); $bmp.Dispose();"
+    )
+    try:
+        subprocess.run(
+            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_script],
+            capture_output=True,
+            timeout=15,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        if tmp_path.exists() and tmp_path.stat().st_size > 100:
+            return tmp_path.read_bytes()
+        return None
+    except Exception:
+        return None
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _tg_menu_markup() -> dict:
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "📊 Статус ПК", "callback_data": "status"},
+                {"text": "📸 Скриншот", "callback_data": "screen"},
+            ],
+            [
+                {"text": "🔒 Блок", "callback_data": "lock"},
+                {"text": "😴 Сон", "callback_data": "ask_sleep"},
+            ],
+            [
+                {"text": "🔄 Перезагрузка", "callback_data": "ask_reboot"},
+                {"text": "⏻ Выключить", "callback_data": "ask_shutdown"},
+            ],
+        ]
+    }
+
+
+def _tg_confirm_markup(action_key: str, yes_label: str) -> dict:
+    return {
+        "inline_keyboard": [
+            [
+                {"text": yes_label, "callback_data": f"do_{action_key}"},
+                {"text": "✖ Отмена", "callback_data": "menu"},
+            ]
+        ]
+    }
+
+
+def _tg_build_status_text() -> str:
+    st = status_payload()
+    hw = st.get("hw") or {}
+    np = st.get("now_playing") or {}
+    net = st.get("net") or {}
+    disks = st.get("disks") or []
+    lines = [f"🖥 {st.get('hostname', 'PC')}"]
+    if hw.get("line"):
+        lines.append(f"⚙️ {hw['line']}")
+    if net:
+        down = float(net.get("down_kbps") or 0)
+        up = float(net.get("up_kbps") or 0)
+        down_s = f"{down/1024:.1f} MB/s" if down >= 1024 else f"{down:.0f} KB/s"
+        up_s = f"{up/1024:.1f} MB/s" if up >= 1024 else f"{up:.0f} KB/s"
+        lines.append(f"🌐 ↓{down_s}  ↑{up_s}")
+    if disks:
+        d_str = " · ".join(f"{d.get('drive','?')} {d.get('free_gb','?')}G" for d in disks)
+        lines.append(f"💾 {d_str}")
+    vol = st.get("volume", "?")
+    muted = " (MUTE)" if st.get("muted") else ""
+    lines.append(f"🔊 Громкость: {vol}%{muted}")
+    win = _tg_active_window_title()
+    if win:
+        lines.append(f"🪟 Окно: {win[:90]}")
+    if np.get("title"):
+        state = "▶️" if np.get("playing") else "⏸"
+        artist = f" — {np['artist']}" if np.get("artist") else ""
+        lines.append(f"{state} {np['title']}{artist}")
+    return "\n".join(lines)
+
+
+def _tg_exec_power(kind: str) -> str:
+    if platform.system() != "Windows":
+        return "Только Windows"
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    if kind == "sleep":
+        return action_macro("sleep_pc")
+    if kind == "reboot":
+        subprocess.Popen(["shutdown", "/r", "/t", "3"], creationflags=flags)
+        return "🔄 Перезагрузка через 3 сек"
+    if kind == "shutdown":
+        subprocess.Popen(["shutdown", "/s", "/t", "3"], creationflags=flags)
+        return "⏻ Выключение через 3 сек"
+    return "Неизвестная команда"
+
+
+def _tg_bot_loop(cfg: dict) -> None:
+    token = cfg["token"]
+    allowed: set[int] = cfg["allowed"]
+    all_monitors: bool = cfg["all_monitors"]
+    offset = 0
+    while True:
+        res = _tg_api_call(
+            token,
+            "getUpdates",
+            {"offset": offset, "timeout": 25, "allowed_updates": ["message", "callback_query"]},
+            timeout=35.0,
+        )
+        if not res or not res.get("ok"):
+            time.sleep(3.0)
+            continue
+        for upd in res.get("result") or []:
+            offset = max(offset, int(upd.get("update_id", 0)) + 1)
+            msg = upd.get("message")
+            cb = upd.get("callback_query")
+            if msg:
+                uid = (msg.get("from") or {}).get("id")
+                chat_id = (msg.get("chat") or {}).get("id")
+                if uid not in allowed or chat_id is None:
+                    continue
+                text = str(msg.get("text") or "").strip().lower()
+                if text in ("/start", "/menu", "menu", "меню"):
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Пульт управления ПК готов:",
+                        "reply_markup": _tg_menu_markup(),
+                    })
+                elif text in ("/status", "status", "статус"):
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": _tg_build_status_text(),
+                        "reply_markup": _tg_menu_markup(),
+                    })
+                elif text in ("/screen", "screen", "скрин"):
+                    jpg = _tg_capture_screen_jpeg(all_monitors)
+                    if jpg:
+                        win = _tg_active_window_title()
+                        _tg_send_photo(token, chat_id, jpg, caption=f"🪟 {win}" if win else "📸 Экран ПК")
+                    else:
+                        _tg_api_call(token, "sendMessage", {
+                            "chat_id": chat_id,
+                            "text": "Не удалось снять скриншот (проверь, что сессия Windows активна).",
+                            "reply_markup": _tg_menu_markup(),
+                        })
+            elif cb:
+                uid = (cb.get("from") or {}).get("id")
+                cb_id = cb.get("id")
+                cb_msg = cb.get("message") or {}
+                chat_id = (cb_msg.get("chat") or {}).get("id")
+                data = str(cb.get("data") or "")
+                if uid not in allowed or chat_id is None:
+                    continue
+                _tg_api_call(token, "answerCallbackQuery", {"callback_query_id": cb_id})
+                if data == "menu":
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Пульт управления ПК:",
+                        "reply_markup": _tg_menu_markup(),
+                    })
+                elif data == "status":
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": _tg_build_status_text(),
+                        "reply_markup": _tg_menu_markup(),
+                    })
+                elif data == "screen":
+                    jpg = _tg_capture_screen_jpeg(all_monitors)
+                    if jpg:
+                        win = _tg_active_window_title()
+                        _tg_send_photo(token, chat_id, jpg, caption=f"🪟 {win}" if win else "📸 Экран ПК")
+                    else:
+                        _tg_api_call(token, "sendMessage", {
+                            "chat_id": chat_id,
+                            "text": "Не удалось снять скриншот.",
+                            "reply_markup": _tg_menu_markup(),
+                        })
+                elif data == "lock":
+                    try:
+                        action_lock()
+                        reply = "🔒 ПК заблокирован"
+                    except Exception as exc:
+                        reply = f"Ошибка: {exc}"
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": reply,
+                        "reply_markup": _tg_menu_markup(),
+                    })
+                elif data == "ask_sleep":
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Перевести ПК в спящий режим?",
+                        "reply_markup": _tg_confirm_markup("sleep", "✅ Да, усыпить"),
+                    })
+                elif data == "ask_reboot":
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Перезагрузить ПК?",
+                        "reply_markup": _tg_confirm_markup("reboot", "✅ Да, перезагрузить"),
+                    })
+                elif data == "ask_shutdown":
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": "Выключить ПК?",
+                        "reply_markup": _tg_confirm_markup("shutdown", "✅ Да, выключить"),
+                    })
+                elif data in ("do_sleep", "do_reboot", "do_shutdown"):
+                    kind = data[3:]
+                    try:
+                        reply = _tg_exec_power(kind)
+                    except Exception as exc:
+                        reply = f"Ошибка: {exc}"
+                    _tg_api_call(token, "sendMessage", {
+                        "chat_id": chat_id,
+                        "text": reply,
+                        "reply_markup": _tg_menu_markup(),
+                    })
+
+
+def start_tg_bot_worker() -> None:
+    cfg = _tg_load_config()
+    if not cfg:
+        print("  TG Bot:  disabled (add .tg_config.json)")
+        return
+    t = threading.Thread(target=_tg_bot_loop, args=(cfg,), daemon=True, name="tg-bot")
+    t.start()
+    print(f"  TG Bot:  enabled (users: {len(cfg['allowed'])})")
+
+
 def main() -> None:
     if not STATIC.exists():
         print(f"Missing static folder: {STATIC}", file=sys.stderr)
@@ -2613,6 +2971,7 @@ def main() -> None:
 
     start_sys_worker()
     start_now_playing_worker()
+    start_tg_bot_worker()
     open_firewall_hint(PORT)
     try:
         httpd = DeckServer((HOST, PORT), DeckHandler)
