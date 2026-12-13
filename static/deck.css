@@ -1036,11 +1036,13 @@ body.mode-deck .solo-only { display: none !important; }
 
 .app-ico {
   float: left;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #060706;
-  border: 1px solid #242a22;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #0d100d;
+  background-image: -webkit-linear-gradient(145deg, #181e17 0%, #090b09 100%);
+  background-image: linear-gradient(145deg, #181e17 0%, #090b09 100%);
+  border: 1px solid #2b3228;
   display: -webkit-box;
   display: -webkit-flex;
   display: flex;
@@ -1050,20 +1052,48 @@ body.mode-deck .solo-only { display: none !important; }
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.82),
+    0 3px 7px rgba(0, 0, 0, 0.45);
+}
+
+.app-key[data-app-key="faceit"] .app-ico {
+  border-color: #463720;
+  background-image: -webkit-linear-gradient(145deg, #201a12 0%, #0b0a07 100%);
+  background-image: linear-gradient(145deg, #201a12 0%, #0b0a07 100%);
+}
+
+.app-key[data-app-key="discord"] .app-ico,
+.app-key[data-app-key="pubg"] .app-ico {
+  border-color: #383328;
+  background-image: -webkit-linear-gradient(145deg, #1c1a15 0%, #0a0a08 100%);
+  background-image: linear-gradient(145deg, #1c1a15 0%, #0a0a08 100%);
+}
+
+.app-key.running .app-ico {
+  border-color: #4d6842;
+  background-image: -webkit-linear-gradient(145deg, #1c2619 0%, #0c100b 100%);
+  background-image: linear-gradient(145deg, #1c2619 0%, #0c100b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(184, 220, 159, 0.18),
+    0 0 12px rgba(184, 220, 159, 0.12),
+    0 3px 7px rgba(0, 0, 0, 0.45);
 }
 
 .app-led {
   float: right;
-  width: 13px;
-  height: 3.5px;
-  margin-top: 4px;
+  width: 14px;
+  height: 4px;
+  margin-top: 5px;
   border-radius: 2px;
-  background: #252b24;
+  background: #232922;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
 }
 
 .app-key.running .app-led {
   background: #b8dc9f;
+  box-shadow: 0 0 8px rgba(184, 220, 159, 0.6);
 }
 
 .app-foot {
@@ -1114,11 +1144,15 @@ body.mode-deck .solo-only { display: none !important; }
   border-color: #4a6340;
 }
 
-.app-key.hero .app-ico {
+.app-key.hero .app-ico,
+.app-key.hero.running .app-ico {
   background: #b8dc9f;
-  background-image: -webkit-linear-gradient(top, #c6e6af 0%, #9fc585 100%);
-  background-image: linear-gradient(180deg, #c6e6af 0%, #9fc585 100%);
-  border-color: #d6f2c1;
+  background-image: -webkit-linear-gradient(145deg, #d7f2c2 0%, #9ac180 100%);
+  background-image: linear-gradient(145deg, #d7f2c2 0%, #9ac180 100%);
+  border-color: #e4f9d4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 4px 12px rgba(184, 220, 159, 0.22);
 }
 
 .app-key.hero .app-foot small {

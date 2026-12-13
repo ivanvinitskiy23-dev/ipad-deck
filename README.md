@@ -1,4 +1,4 @@
-# Qwiqly Deck // Pistachio Luxury Edition (v107)
+# Qwiqly Deck // Pistachio Luxury Edition (v108)
 
 Гибридный пульт управления ПК, Telegram-хаб и автономный прикроватный прибор для **iPad 2** (iOS 9 Safari, горизонтальная ориентация `1024×768`).
 Единый премиальный дизайн **Pistachio Luxury**: матовый обсидиановый корпус (`#080908`), двухслойный анодированный графит, тактильные клавиши с фаской, благородный фисташковый акцент (`#b8dc9f`), тёплое шампань-золото и лёгкая векторная графика без нагрузки на GPU Apple A5.
@@ -39,22 +39,22 @@ start-hidden.vbs
 
 На iPad в локальной Wi‑Fi сети открой:
 
-`http://192.168.0.247:8787/?v=107`
+`http://192.168.0.247:8787/?v=108`
 
 Нажми **Поделиться → На экран «Домой»**, чтобы запускать пульт в полноэкранном режиме без адресной строки Safari.
 
 ## Холодный старт без ПК (GitHub Pages)
 
 1. В настройках репозитория GitHub: **Settings → Pages → Source = GitHub Actions** (workflow `.github/workflows/pages.yml` публикует каталог `static/`).
-2. На iPad открой `https://ivanvinitskiy23-dev.github.io/ipad-deck/?v=107` и добавь ярлык на экран «Домой».
+2. На iPad открой `https://ivanvinitskiy23-dev.github.io/ipad-deck/?v=108` и добавь ярлык на экран «Домой».
 3. Нажми **SYS** → укажи адрес домашнего ПК (`http://192.168.0.247:8787`) → **Сохранить адрес**.
 4. Пока ПК выключен — планшет работает в режиме **SOLO** (часы, радио, ТВ, погода, свет, тревога). Когда включишь ПК — нажми **SYS → DECK (ПК)** для перехода на LAN-хаб.
 
 ## Структура проекта
 
 - `server.py` — HTTP-сервер Windows-хаба (SMTC, pycaw, AudioConfig, виталсы CPU/GPU/RAM/LAN со спарклайнами, детектор активных процессов, Telegram-бот, прокси Yasno/DTEK и Twitch/Kick HLS)
-- `static/index.html` — разметка интерфейса Pistachio Luxury (`v107`)
-- `static/deck.css` — единая таблица стилей (`v107`, совместима с iOS 9 Safari)
+- `static/index.html` — разметка интерфейса Pistachio Luxury (`v108`)
+- `static/deck.css` — единая таблица стилей (`v108`, совместима с iOS 9 Safari)
 - `static/deck-app.js` — клиентская логика (strict ES5 для iOS 9 Safari)
 - `static/gadget-core.js` — ядро автономных сервисов (погода, тревога, графики света, радио, каналы ТВ, кэш)
 - `design/` — интерактивные дизайн-макеты и концепты интерфейса

@@ -5,14 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Qwiqly Deck v107" />
+  <meta name="apple-mobile-web-app-title" content="Qwiqly Deck v108" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
-  <title>Qwiqly Deck v107</title>
-  <link rel="stylesheet" href="deck.css?v=107" />
+  <title>Qwiqly Deck v108</title>
+  <link rel="stylesheet" href="deck.css?v=108" />
 </head>
 <body class="mode-solo">
+  <!-- Премиальные металлические SVG-градиенты для иконок и медальонов -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="igPist" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e3f7d4"/>
+        <stop offset="52%" stop-color="#b8dc9f"/>
+        <stop offset="100%" stop-color="#7fa865"/>
+      </linearGradient>
+      <linearGradient id="igChamp" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f6ecda"/>
+        <stop offset="52%" stop-color="#d8c8aa"/>
+        <stop offset="100%" stop-color="#9e8a67"/>
+      </linearGradient>
+      <linearGradient id="igAmber" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffe0a3"/>
+        <stop offset="50%" stop-color="#e5af5e"/>
+        <stop offset="100%" stop-color="#b57925"/>
+      </linearGradient>
+      <linearGradient id="igPlatinum" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f7f9f5"/>
+        <stop offset="55%" stop-color="#c8d0c4"/>
+        <stop offset="100%" stop-color="#8a9386"/>
+      </linearGradient>
+      <linearGradient id="igCoral" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f7a99b"/>
+        <stop offset="52%" stop-color="#e06d5a"/>
+        <stop offset="100%" stop-color="#a84333"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <div id="app">
     <div id="deckStack">
 
@@ -156,7 +186,13 @@
               <div class="launch-grid">
                 <button type="button" class="tkey pad app-key" data-action="telegram" data-app-key="telegram">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#b8dc9f" d="M21 4 3 11l6.5 2.4L18 7l-6 7.8V20l3.4-3.3L19 19z"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="url(#igPist)" d="M20.9 4.5 3.1 11.4c-.7.3-.7.9-.1 1.1l4.5 1.4 10.6-6.7c.5-.3 1-.1.6.2l-8.6 7.8-.3 4.2c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l2.9-13.8c.3-1.1-.4-1.5-1.2-1.1z"/>
+                        <path fill="#5d8048" fill-opacity="0.55" d="M7.5 13.9 9.8 19.4l.3-4.2 8.6-7.8c.4-.3-.1-.5-.6-.2z"/>
+                        <path fill="none" stroke="#f4fdec" stroke-opacity="0.55" stroke-width="0.7" stroke-linecap="round" d="M4.1 11.4 20.1 5.2"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">01</span><b>Telegram</b><small class="app-st">мессенджер</small></span>
@@ -164,7 +200,13 @@
 
                 <button type="button" class="tkey pad app-key" data-action="discord" data-app-key="discord">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#d8c8aa" d="M19 6a14 14 0 0 0-3.6-1.1l-.4.8a12 12 0 0 0-6 0l-.4-.8A14 14 0 0 0 5 6C2.8 9.3 2.3 12.6 2.6 15.8A14 14 0 0 0 7 18l.9-1.4c-.5-.2-1-.5-1.5-.8.4.3 2.7 1.3 5.6 1.3s5.2-1 5.6-1.3c-.5.3-1 .6-1.5.8L17 18a14 14 0 0 0 4.4-2.2c.4-3.6-.5-6.8-2.4-9.8zM9.5 13.8c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5zm5 0c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5z"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5.5" width="18" height="13" rx="5.5" fill="#d8c8aa" fill-opacity="0.09"/>
+                        <path fill="url(#igChamp)" d="M19.3 6.3A14.4 14.4 0 0 0 15.7 5.2c-.2.3-.4.8-.6 1.1a13.3 13.3 0 0 0-6.2 0c-.2-.3-.4-.8-.6-1.1A14.4 14.4 0 0 0 4.7 6.3C2.4 9.7 1.8 13 2.1 16.3a14.6 14.6 0 0 0 4.4 2.2c.4-.5.7-1 1-1.6-.6-.2-1.1-.5-1.6-.8.1-.1.3-.2.4-.3 3.2 1.5 6.6 1.5 9.7 0 .1.1.3.2.4.3-.5.3-1 .6-1.6.8.3.6.6 1.1 1 1.6a14.6 14.6 0 0 0 4.4-2.2c.4-3.8-.6-7.1-2.9-10zM8.8 14.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8zm6.4 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8z"/>
+                        <path fill="none" stroke="#fff9ed" stroke-opacity="0.45" stroke-width="0.7" stroke-linecap="round" d="M8.6 6.6c2.2-.4 4.6-.4 6.8 0"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">02</span><b>Discord</b><small class="app-st">войс-чат</small></span>
@@ -172,7 +214,17 @@
 
                 <button type="button" class="tkey pad app-key" data-action="chrome" data-app-key="chrome">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#f2f4ef" stroke-width="1.9"/><circle cx="12" cy="12" r="3.4" fill="#b8dc9f"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#b8dc9f" fill-opacity="0.22" d="M12 3.2a8.8 8.8 0 0 1 7.6 4.4H12a4.4 4.4 0 0 0-3.8 2.2L4.4 7.6A8.8 8.8 0 0 1 12 3.2z"/>
+                        <path fill="#d8c8aa" fill-opacity="0.15" d="M19.6 7.6A8.8 8.8 0 0 1 12 20.8l3.8-6.6a4.4 4.4 0 0 0-3.8-6.6z"/>
+                        <circle cx="12" cy="12" r="8.8" fill="none" stroke="url(#igPlatinum)" stroke-width="1.55"/>
+                        <path fill="none" stroke="url(#igPlatinum)" stroke-width="1.45" stroke-linecap="round" d="M12 7.9h7.6M8.45 14.05 4.65 7.45M15.55 14.05l-3.8 6.6"/>
+                        <circle cx="12" cy="12" r="4.1" fill="#0b0e0b" stroke="#2c3529" stroke-width="1"/>
+                        <circle cx="12" cy="12" r="2.75" fill="url(#igPist)"/>
+                        <circle cx="11.1" cy="11.1" r="0.7" fill="#f6fded" fill-opacity="0.85"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">03</span><b>Chrome</b><small class="app-st">браузер</small></span>
@@ -180,7 +232,17 @@
 
                 <button type="button" class="tkey pad app-key" data-action="steam" data-app-key="steam">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#c4cbc0" stroke-width="1.8"/><circle cx="9" cy="14.5" r="2.1" fill="#f2f4ef"/><circle cx="15" cy="9.5" r="2.1" fill="#b8dc9f"/><path stroke="#f2f4ef" stroke-width="1.9" d="M10.5 13.3 13.6 10.8"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.8" fill="#b8dc9f" fill-opacity="0.06" stroke="url(#igPlatinum)" stroke-width="1.5"/>
+                        <path stroke="url(#igPlatinum)" stroke-width="2.4" stroke-linecap="round" d="M3.7 12.7 9.1 15"/>
+                        <path stroke="url(#igPlatinum)" stroke-width="3.1" stroke-linecap="round" d="M9.1 15 14.8 9.3"/>
+                        <circle cx="14.8" cy="9.3" r="3.35" fill="#0c0f0c" stroke="url(#igPist)" stroke-width="1.6"/>
+                        <circle cx="14.8" cy="9.3" r="1.4" fill="url(#igPist)"/>
+                        <circle cx="9.1" cy="15" r="2.25" fill="#0c0f0c" stroke="url(#igPlatinum)" stroke-width="1.45"/>
+                        <circle cx="9.1" cy="15" r="0.9" fill="#f2f4ef"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">04</span><b>Steam</b><small class="app-st">библиотека</small></span>
@@ -188,7 +250,14 @@
 
                 <button type="button" class="tkey pad app-key" data-action="faceit" data-app-key="faceit">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#e5af5e" d="M6 5h12v3.2H9.8v2.4H16v3H9.8V19H6z"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <polygon points="12,2.7 19.9,7.2 19.9,16.8 12,21.3 4.1,16.8 4.1,7.2" fill="#e5af5e" fill-opacity="0.09" stroke="#e5af5e" stroke-opacity="0.32" stroke-width="1"/>
+                        <path fill="#b97b24" d="M17.8 6.2 13.4 10.7l4.4 1.6V6.2z"/>
+                        <path fill="url(#igAmber)" d="M13.4 10.7H5.6c-.3 0-.4.4-.1.5l11.8 5.9c.3.1.5-.1.5-.4v-4.4l-4.4-1.6z"/>
+                        <path fill="none" stroke="#ffeac2" stroke-opacity="0.55" stroke-width="0.7" stroke-linecap="round" d="M6.2 10.8h7.1l4.3-4.3"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">05</span><b>FACEIT</b><small class="app-st">платформа</small></span>
@@ -196,7 +265,14 @@
 
                 <button type="button" class="tkey pad app-key hero" data-action="faceit_stack" data-app-key="cs2">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#0a1008" d="M5 5h10v3H8.5v2H14v2.8H8.5V18H5zm12 6h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#0a1008" fill-opacity="0.14" stroke="#0a1008" stroke-width="1.75" stroke-linejoin="round" d="M12 3.1 19.2 6v5.5c0 4.6-3.1 8-7.2 9.4-4.1-1.4-7.2-4.8-7.2-9.4V6z"/>
+                        <path fill="#0a1008" d="M15.8 7.5 12.6 10.8H7.5l8.3 4.6V7.5z"/>
+                        <circle cx="15.8" cy="17.2" r="2.9" fill="#b8dc9f" stroke="#0a1008" stroke-width="1.3"/>
+                        <path stroke="#0a1008" stroke-width="1.35" stroke-linecap="round" d="M15.8 15.8v2.8M14.4 17.2h2.8"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx hero-idx">06 · СТЕК</span><b>FACEIT + CS2</b><small class="app-st">античит + игра</small></span>
@@ -204,7 +280,15 @@
 
                 <button type="button" class="tkey pad app-key" data-action="cs2" data-app-key="cs2">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="#b8dc9f" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="#b8dc9f"/><path stroke="#b8dc9f" stroke-width="1.7" d="M12 3.5v3.5M12 17v3.5M3.5 12H7m10 0h3.5"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.6" fill="#b8dc9f" fill-opacity="0.07" stroke="url(#igPist)" stroke-width="1.5"/>
+                        <circle cx="12" cy="12" r="5.1" fill="none" stroke="#d8c8aa" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2.2 1.9"/>
+                        <path stroke="url(#igPist)" stroke-width="1.75" stroke-linecap="round" d="M12 2.2v4.3M12 17.5v4.3M2.2 12h4.3M17.5 12h4.3"/>
+                        <circle cx="12" cy="12" r="1.9" fill="url(#igAmber)"/>
+                        <circle cx="12" cy="12" r="0.75" fill="#fff7e6"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">07</span><b>CS2</b><small class="app-st">быстрый старт</small></span>
@@ -212,7 +296,16 @@
 
                 <button type="button" class="tkey pad app-key" data-action="pubg" data-app-key="pubg">
                   <span class="app-top">
-                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="5.8" fill="none" stroke="#d8c8aa" stroke-width="1.9"/><path stroke="#d8c8aa" stroke-width="2.3" stroke-linecap="round" d="M15 9.5 19.8 5"/></svg></span>
+                    <span class="app-ico">
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#d8c8aa" fill-opacity="0.16" stroke="url(#igChamp)" stroke-width="1.55" stroke-linejoin="round" d="M6.2 11C6.2 7.1 8.6 4.5 12 4.5s5.8 2.6 5.8 6.5"/>
+                        <path stroke="#d8c8aa" stroke-opacity="0.4" stroke-width="1.1" stroke-linecap="round" d="M12 4.8v5.6"/>
+                        <rect x="4.8" y="10.5" width="14.4" height="6.3" rx="2" fill="url(#igChamp)"/>
+                        <rect x="6.8" y="12.5" width="10.4" height="2.2" rx="0.9" fill="#0b0d0b"/>
+                        <line x1="8.3" y1="13.6" x2="15.7" y2="13.6" stroke="#b8dc9f" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.85"/>
+                        <path fill="none" stroke="url(#igChamp)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" d="M7.2 17.1 8.7 19.3h6.6l1.5-2.2"/>
+                      </svg>
+                    </span>
                     <span class="app-led"></span>
                   </span>
                   <span class="app-foot"><span class="app-idx">08</span><b>PUBG</b><small class="app-st">Battlegrounds</small></span>
@@ -222,23 +315,43 @@
 
             <div class="ops-row">
               <button type="button" class="tkey pad op-key" data-action="cursor" data-app-key="cursor">
-                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#b8dc9f" stroke-width="2" stroke-linecap="round" d="m6 8 4 4-4 4m6 0h6"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="12,3 19.8,7.5 19.8,16.5 12,21 4.2,16.5 4.2,7.5" fill="#b8dc9f" fill-opacity="0.12" stroke="url(#igPist)" stroke-width="1.55" stroke-linejoin="round"/>
+                  <path fill="url(#igPist)" fill-opacity="0.3" d="M12 3 19.8 7.5 12 12 4.2 7.5z"/>
+                  <path fill="none" stroke="#f2f4ef" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="m8.8 11.2 2.4 2.2-2.4 2.2m4.1 0h2.8"/>
+                </svg>
                 <span>Cursor</span>
               </button>
               <button type="button" class="tkey pad op-key" data-macro="flush_dns">
-                <svg width="19" height="19" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8" fill="none" stroke="#c4cbc0" stroke-width="1.7"/><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M4.2 12h15.6M12 4.2c2.7 3 2.7 12.6 0 15.6"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.2" fill="#c8d0c4" fill-opacity="0.08" stroke="url(#igPlatinum)" stroke-width="1.55"/>
+                  <path fill="none" stroke="url(#igPlatinum)" stroke-width="1.35" d="M4.1 12h15.8M12 3.9c2.8 3 2.8 13.2 0 16.2M12 3.9c-2.8 3-2.8 13.2 0 16.2"/>
+                  <circle cx="17.6" cy="6.6" r="2.2" fill="url(#igPist)" stroke="#0d100d" stroke-width="1"/>
+                </svg>
                 <span>Flush DNS</span>
               </button>
               <button type="button" class="tkey pad op-key" data-macro="recycle_empty">
-                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M5 7h14M9 7V4.5h6V7m-7.8 0 .9 12h7.8l.9-12"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#c8d0c4" fill-opacity="0.1" stroke="url(#igPlatinum)" stroke-width="1.55" stroke-linejoin="round" d="M6.8 7.2h10.4l-.8 11.6a1.6 1.6 0 0 1-1.6 1.5H9.2a1.6 1.6 0 0 1-1.6-1.5z"/>
+                  <path fill="none" stroke="url(#igPlatinum)" stroke-width="1.6" stroke-linecap="round" d="M4.8 7.2h14.4M9.4 7.2V5a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1v2.2M10.3 10.6v6M13.7 10.6v6"/>
+                </svg>
                 <span>Корзина</span>
               </button>
               <button type="button" class="tkey coral pad op-key" data-action="lock">
-                <svg width="19" height="19" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="#e06d5a" stroke-width="1.8"/><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5.5" y="10.8" width="13" height="9.4" rx="2.4" fill="#e06d5a" fill-opacity="0.16" stroke="url(#igCoral)" stroke-width="1.6"/>
+                  <path fill="none" stroke="url(#igCoral)" stroke-width="1.7" stroke-linecap="round" d="M8.7 10.8V7.8a3.3 3.3 0 0 1 6.6 0v3"/>
+                  <circle cx="12" cy="15.1" r="1.25" fill="#ffd9d2"/>
+                  <path stroke="#ffd9d2" stroke-width="1.3" stroke-linecap="round" d="M12 16v1.6"/>
+                </svg>
                 <span>Блок ПК</span>
               </button>
               <button type="button" class="tkey coral pad op-key" data-macro="sleep_pc">
-                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M17.5 14.5A6.8 6.8 0 0 1 9.5 6.5a6.8 6.8 0 1 0 8 8z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#e06d5a" fill-opacity="0.18" stroke="url(#igCoral)" stroke-width="1.65" stroke-linejoin="round" d="M18.4 14.8A7.2 7.2 0 0 1 9.2 5.6a7.2 7.2 0 1 0 9.2 9.2z"/>
+                  <circle cx="16.2" cy="6.6" r="1" fill="#ffd9d2"/>
+                  <circle cx="19" cy="9.4" r="0.75" fill="#ffd9d2" fill-opacity="0.75"/>
+                </svg>
                 <span>Сон ПК</span>
               </button>
             </div>
@@ -433,7 +546,7 @@
       <div class="drawer-section">Телеметрия связи</div>
       <div class="well meta" id="meta">подключение…</div>
       <button class="tkey fs-btn" id="fsBtn" type="button">Полный экран на iPad</button>
-      <div class="well meta" id="buildMeta">build v107 · pistachio luxury</div>
+      <div class="well meta" id="buildMeta">build v108 · pistachio luxury</div>
     </div>
   </div>
 
@@ -443,11 +556,11 @@
     <br><b>Поделиться → На экран «Домой»</b>
     <br>открой созданный ярлык — Safari запустится без адресной строки.
     <br><br>Добавляй URL с актуальной версией:
-    <br><b id="tipUrl">http://192.168.0.247:8787/?v=107</b>
+    <br><b id="tipUrl">http://192.168.0.247:8787/?v=108</b>
     <button type="button" class="tkey active" id="tipOk">Понятно</button>
   </div>
 
-  <script src="gadget-core.js?v=107"></script>
-  <script src="deck-app.js?v=107"></script>
+  <script src="gadget-core.js?v=108"></script>
+  <script src="deck-app.js?v=108"></script>
 </body>
 </html>
