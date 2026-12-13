@@ -720,6 +720,9 @@ ACTIONS = {
     "pubg": action_open_pubg,
     "media_play": lambda: action_media("play"),
     "media_pause": lambda: action_media("pause"),
+    "media_toggle": lambda: action_media("toggle"),
+    "media_prev": lambda: action_media("prev"),
+    "media_next": lambda: action_media("next"),
 }
 
 
@@ -912,6 +915,12 @@ def _media_command_async(cmd: str) -> str:
             if cmd == "pause":
                 await session.try_pause_async()
                 return "pause"
+            if cmd == "prev":
+                await session.try_skip_previous_async()
+                return "prev"
+            if cmd == "next":
+                await session.try_skip_next_async()
+                return "next"
             if cmd == "toggle":
                 info = session.get_playback_info()
                 try:
@@ -1369,11 +1378,49 @@ def collect_hw_stats() -> dict:
     # Temps use 30–90°C scale; load% still readable on same bars.
     out["cpu_spark"] = _sparkline(_cpu_hist, 30.0, 90.0)
     out["gpu_spark"] = _sparkline(_gpu_hist, 30.0, 90.0)
+    out["cpu_hist"] = [round(float(x), 1) for x in list(_cpu_hist)[-14:]]
+    out["gpu_hist"] = [round(float(x), 1) for x in list(_gpu_hist)[-14:]]
     line, hot, warn = _format_hw_line(out)
     out["line"] = line
     out["hot"] = hot
     out["warn"] = warn
     return out
+
+_APP_PROC_MAP = {
+    "telegram.exe": "telegram",
+    "discord.exe": "discord",
+    "chrome.exe": "chrome",
+    "steam.exe": "steam",
+    "faceit.exe": "faceit",
+    "faceitclient.exe": "faceit",
+    "cs2.exe": "cs2",
+    "tslgame.exe": "pubg",
+    "cursor.exe": "cursor",
+}
+_running_apps_cache: list[str] = []
+_running_apps_ts: float = 0.0
+_tg_bot_active: bool = False
+
+
+def collect_running_apps() -> list[str]:
+    global _running_apps_cache, _running_apps_ts
+    now = time.time()
+    if (now - _running_apps_ts) < 4.0:
+        return list(_running_apps_cache)
+    found: set[str] = set()
+    try:
+        import psutil  # type: ignore
+        for proc in psutil.process_iter(["name"]):
+            nm = str((proc.info or {}).get("name") or "").lower()
+            key = _APP_PROC_MAP.get(nm)
+            if key:
+                found.add(key)
+    except Exception:
+        pass
+    _running_apps_cache = sorted(found)
+    _running_apps_ts = now
+    return list(_running_apps_cache)
+
 
 def get_audio_cached() -> dict:
     with _sys_lock:
@@ -1411,6 +1458,7 @@ def _refresh_sys_cache() -> None:
         disks = disks_payload()
     except Exception:
         disks = []
+    running_apps = collect_running_apps()
     with _sys_lock:
         if audio:
             _audio_cache = audio
@@ -1419,6 +1467,7 @@ def _refresh_sys_cache() -> None:
         _sys_meta["hostname"] = socket.gethostname()
         _sys_meta["net"] = net
         _sys_meta["disks"] = disks
+        _sys_meta["running_apps"] = running_apps
         _hw_cache = hw
 
 
@@ -1490,6 +1539,8 @@ def status_payload() -> dict:
         "hw": hw,
         "net": meta.get("net") or {"up_kbps": 0.0, "down_kbps": 0.0},
         "disks": meta.get("disks") or [],
+        "running_apps": meta.get("running_apps") or [],
+        "tg_bot": _tg_bot_active,
     }
 
 
@@ -2948,10 +2999,13 @@ def _tg_bot_loop(cfg: dict) -> None:
 
 
 def start_tg_bot_worker() -> None:
+    global _tg_bot_active
     cfg = _tg_load_config()
     if not cfg:
+        _tg_bot_active = False
         print("  TG Bot:  disabled (add .tg_config.json)")
         return
+    _tg_bot_active = True
     t = threading.Thread(target=_tg_bot_loop, args=(cfg,), daemon=True, name="tg-bot")
     t.start()
     print(f"  TG Bot:  enabled (users: {len(cfg['allowed'])})")

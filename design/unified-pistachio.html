@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Qwiqly Deck — Pistachio Luxury Edition (1024×768)</title>
+<style>
+/* ==========================================================================
+   QWIQLY DECK · PISTACHIO LUXURY EDITION (01 + 05)
+   Индустриальный премиум в духе Bang & Olufsen / Porsche Taycan / Braun.
+   Палитра: Глубокий матовый обсидиан + анодированная фисташка + шампань.
+   100% совместимо с железом iPad 2 (iOS 9 Safari, без blur/backdrop-filter).
+   ========================================================================== */
+
+:root {
+  /* Многослойный матовый чёрный (эффект анодированного алюминия) */
+  --chassis:     #080908;
+  --card-top:    #151815;
+  --card-bot:    #0f110f;
+  --key-top:     #20241f;
+  --key-bot:     #161915;
+  --well:        #060706;
+
+  /* Ювелирные фаски и линии 1px */
+  --border:      #222721;
+  --border-hi:   #2f362d;
+  --bevel-light: rgba(255, 255, 255, 0.065);
+  --bevel-key:   rgba(255, 255, 255, 0.085);
+
+  /* Благородная фисташка (Pistachio Anodized) */
+  --pistachio:      #b8dc9f;
+  --pistachio-soft: #96bc7c;
+  --pistachio-glow: rgba(184, 220, 159, 0.14);
+  --pistachio-well: #1a2317;
+  --pistachio-edge: #3c5034;
+  --on-pistachio:   #0a1008;
+
+  /* Типографика и вторичные металлы */
+  --ink:         #f2f4ef;
+  --ink-2:       #c4cbc0;
+  --dim:         #7e877a;
+  --muted:       #4d544a;
+  --champagne:   #d8c8aa;   /* тёплая шампань — артисты, вторичные акценты */
+
+  /* Статусы: медовый янтарь и благородная терракота (без кислотности) */
+  --amber:       #e5af5e;
+  --amber-well:  #211a10;
+  --amber-edge:  #4f3c20;
+  --coral:       #e06d5a;
+  --coral-well:  #211210;
+  --coral-edge:  #4d2621;
+
+  /* Системные шрифты iOS 9 + Windows */
+  --ui:   "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --num:  "DIN Condensed", "Bahnschrift Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  --mono: "Menlo", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  background: #040504;
+  color: var(--ink);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+body { padding: 32px 22px 84px; }
+
+/* ── Шапка презентации ── */
+.doc { max-width: 1100px; margin: 0 auto; }
+.doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.doc-head h1 { margin: 0 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.doc-head p { margin: 0; color: var(--dim); font-size: 14.5px; line-height: 1.55; max-width: 740px; }
+
+.palette-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.sw {
+  display: flex; align-items: center; gap: 9px;
+  background: #0c0e0c; border: 1px solid #1b1f1a; border-radius: 11px; padding: 6px 11px 6px 7px;
+}
+.sw i { width: 24px; height: 24px; border-radius: 6px; display: block; border: 1px solid rgba(255,255,255,.1); }
+.sw b { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.sw span { display: block; font-size: 10.5px; color: var(--dim); font-family: var(--mono); }
+
+.switcher-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 0 0 22px; padding: 9px 12px;
+  background: #0c0e0c; border: 1px solid #1c201b; border-radius: 14px;
+}
+.tabs-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab-btn {
+  appearance: none; border: 1px solid #232822; background: #141714; color: var(--dim);
+  font-family: var(--ui); font-size: 12.5px; font-weight: 600; padding: 8px 14px;
+  border-radius: 999px; cursor: pointer;
+}
+.tab-btn:hover { color: var(--ink); border-color: var(--pistachio-edge); }
+.tab-btn.on { background: var(--pistachio); color: var(--on-pistachio); border-color: var(--pistachio); font-weight: 700; }
+.bar-actions { display: flex; gap: 8px; }
+.view-toggle {
+  appearance: none; border: 1px solid var(--pistachio-edge); background: var(--pistachio-well);
+  color: var(--pistachio); font-family: var(--ui); font-size: 12.5px; font-weight: 600;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer;
+}
+
+.sec-block { margin-bottom: 58px; }
+.sec-block.hidden { display: none; }
+.sec-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 12px; }
+.sec-title h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.sec-title span { font-size: 12.5px; color: var(--dim); }
+
+/* Реалистичная рамка iPad 2 (белая керамика / чёрное стекло) */
+.stage { position: relative; width: 100%; }
+.bezel {
+  width: 1024px; height: 768px; transform-origin: 0 0;
+  border-radius: 8px; overflow: hidden;
+  position: absolute; left: 18px; top: 18px;
+  box-shadow:
+    0 0 0 2px #050505,
+    0 0 0 16px #efede8,
+    0 0 0 17px #bcb9b0,
+    0 32px 75px rgba(0,0,0,.82);
+}
+body.dark-bezel .bezel {
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 0 14px #141614,
+    0 0 0 15px #2a2e29,
+    0 32px 75px rgba(0,0,0,.85);
+}
+
+/* ==========================================================================
+   ПРЕМИАЛЬНОЕ ШАССИ ПРИБОРА (1024 × 768)
+   ========================================================================== */
+.ipad {
+  width: 1024px; height: 768px;
+  background: radial-gradient(120% 90% at 50% 0%, #111411 0%, var(--chassis) 58%);
+  color: var(--ink);
+  padding: 18px 18px 14px;
+  display: grid;
+  grid-template-rows: 40px 1fr 38px;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Матовая анодированная панель (Карточка первого уровня) */
+.card {
+  background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bot) 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 var(--bevel-light),
+    0 10px 24px rgba(0, 0, 0, 0.36);
+}
+
+/* Фрезерованный колодец (Утопленное окно дисплея) */
+.well {
+  background: var(--well);
+  border: 1px solid #1a1e19;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+/* Тактильная клавиша (физический профиль с фаской) */
+.tkey {
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bot) 100%);
+  border: 1px solid var(--border-hi);
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 var(--bevel-key),
+    0 2px 0 #050605,
+    0 5px 10px rgba(0, 0, 0, 0.28);
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.tkey:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.6);
+}
+.tkey.active {
+  background: linear-gradient(180deg, #c6e6af 0%, #a5cb8b 100%);
+  border-color: #d2f0bc;
+  color: var(--on-pistachio);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 0 #050605,
+    0 6px 16px rgba(184, 220, 159, 0.16);
+}
+.tkey.tint {
+  background: linear-gradient(180deg, #222d1e 0%, #192116 100%);
+  border-color: var(--pistachio-edge);
+  color: var(--pistachio);
+}
+.tkey.coral {
+  background: linear-gradient(180deg, #281614 0%, #1d100f 100%);
+  border-color: var(--coral-edge);
+  color: #eb8676;
+}
+
+/* Заголовок секции внутри карточки */
+.card-h {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 500; color: var(--dim);
+  margin-bottom: 11px; letter-spacing: 0.01em;
+}
+.card-h span:first-child { font-weight: 600; color: var(--ink-2); }
+.card-h em { font-style: normal; color: var(--champagne); font-size: 11.5px; }
+
+/* ── 1. ВЕРХНЯЯ ШИНА ПРИБОРА (40px) ── */
+.rail {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(180deg, #161916 0%, #101210 100%);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 0 12px 0 6px;
+  height: 40px;
+  box-shadow: inset 0 1px 0 var(--bevel-light), 0 4px 14px rgba(0,0,0,.3);
+}
+.sys-btn {
+  height: 28px; padding: 0 12px; border-radius: 9px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+}
+.led-bar {
+  width: 10px; height: 4px; border-radius: 2px; background: var(--pistachio);
+  box-shadow: 0 0 8px rgba(184, 220, 159, 0.55); display: block;
+}
+.brand-mark {
+  display: flex; align-items: baseline; gap: 6px; padding-right: 10px;
+  border-right: 1px solid var(--border);
+}
+.brand-mark b { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-mark span { font-size: 12px; font-weight: 600; color: var(--pistachio); }
+
+.vitals {
+  display: flex; align-items: center; gap: 6px;
+}
+.v-pill {
+  display: flex; align-items: center; gap: 7px;
+  height: 28px; padding: 0 10px; border-radius: 8px;
+  background: var(--well); border: 1px solid #1b1f1a;
+  font-size: 11.5px; color: var(--dim);
+}
+.v-pill b {
+  font-family: var(--num); font-size: 17px; font-weight: 400; color: var(--ink); letter-spacing: 0.02em;
+}
+.v-pill svg { width: 36px; height: 12px; display: block; }
+
+.rail-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.status-chip {
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge); color: var(--pistachio);
+}
+.status-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--pistachio); }
+.rail-clock {
+  font-family: var(--num); font-size: 19px; color: var(--ink);
+  padding: 2px 10px; border-radius: 8px; background: var(--well); border: 1px solid #1c201b;
+  letter-spacing: 0.04em;
+}
+
+.seg-switch {
+  display: flex; gap: 3px; background: var(--well); border: 1px solid #1b1f1a;
+  border-radius: 9px; padding: 3px;
+}
+.seg-switch span {
+  font-size: 12px; font-weight: 600; color: var(--dim); padding: 3px 14px; border-radius: 6px; cursor: pointer;
+}
+.seg-switch span.on {
+  background: var(--pistachio); color: var(--on-pistachio); font-weight: 700;
+}
+
+/* ── 2. НИЖНЯЯ ШИНА НОВОСТЕЙ ВО ВСЮ ДЛИНУ (38px) ── */
+.ticker {
+  width: 100%; height: 38px;
+  border-radius: 13px; border: 1px solid var(--border);
+  background: linear-gradient(180deg, #131613 0%, #0d0f0d 100%);
+  box-shadow: inset 0 1px 0 var(--bevel-light);
+  display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px;
+  position: relative; overflow: hidden;
+}
+.ticker-badge {
+  height: 24px; padding: 0 10px; border-radius: 7px;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge);
+  color: var(--pistachio); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px; flex: none; z-index: 2;
+}
+.ticker-viewport {
+  flex: 1; overflow: hidden; position: relative; height: 100%;
+  display: flex; align-items: center;
+}
+.ticker-viewport::after {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 48px;
+  background: linear-gradient(90deg, rgba(14,16,14,0) 0%, #0e100e 100%);
+  pointer-events: none;
+}
+.ticker-track {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 13px; color: #d5dbd1; white-space: nowrap;
+}
+.src-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  background: #1c211b; border: 1px solid #2b3329; color: var(--champagne);
+  margin-right: 6px;
+}
+.t-div { width: 4px; height: 4px; border-radius: 50%; background: var(--pistachio-soft); flex: none; }
+
+/* ==========================================================================
+   ПРАВАЯ КОЛОНКА КИЕВА (Единый приборный кластер для всех экранов)
+   ========================================================================== */
+.city-col {
+  display: grid; grid-template-rows: 124px 100px 1fr; gap: 12px;
+}
+.wx-card { display: flex; flex-direction: column; justify-content: space-between; }
+.wx-main { display: flex; align-items: flex-end; justify-content: space-between; }
+.wx-temp {
+  font-family: var(--num); font-size: 64px; font-weight: 400; line-height: 0.82; color: var(--ink);
+}
+.wx-temp sup { font-size: 32px; color: var(--pistachio); vertical-align: top; margin-left: 1px; }
+.wx-meta { font-size: 12.5px; color: var(--dim); line-height: 1.35; }
+.wx-meta b { color: var(--ink-2); font-weight: 600; display: block; }
+
+.alert-card { display: flex; flex-direction: column; justify-content: space-between; }
+.alert-card::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pistachio-soft), transparent); opacity: 0.55;
+}
+.alert-row { display: flex; align-items: baseline; justify-content: space-between; }
+.alert-row b { font-size: 25px; font-weight: 700; letter-spacing: -0.015em; }
+.al-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge); color: var(--pistachio);
+}
+.alert-sub { font-size: 12px; color: var(--dim); }
+
+/* Премиальная карточка Света 46.1 */
+.power-card {
+  border-color: #2e3d29;
+  display: flex; flex-direction: column;
+}
+.pw-hero {
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+.pw-state { font-size: 24px; font-weight: 700; color: var(--pistachio); letter-spacing: -0.015em; }
+.pw-timer {
+  font-family: var(--num); font-size: 19px; color: var(--champagne);
+  background: #1b1913; border: 1px solid #332e22; padding: 2px 9px; border-radius: 7px;
+}
+.pw-sub { font-size: 12px; color: var(--dim); margin-top: 3px; }
+
+.timeline-well {
+  margin-top: 12px; padding: 9px 9px 7px;
+}
+.bar24 {
+  display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: center;
+}
+.bar24 i {
+  height: 18px; border-radius: 2.5px; background: #7aa362; display: block;
+}
+.bar24 i.off { background: #4a231e; }
+.bar24 i.now {
+  height: 24px; background: var(--ink);
+  box-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+.bar-hrs {
+  display: flex; justify-content: space-between; font-size: 10px; color: var(--muted);
+  margin-top: 5px; font-family: var(--mono);
+}
+
+/* Строки слотов без грязно-красного фона — тёмный колодец с терракотовой гранью */
+.pw-slots { margin-top: 10px; display: grid; gap: 6px; }
+.pw-slot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 11px 7px 13px; border-radius: 10px;
+  background: var(--well); border: 1px solid #20241f;
+  position: relative; overflow: hidden;
+}
+.pw-slot::before {
+  content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px;
+  border-radius: 0 2px 2px 0; background: var(--coral);
+}
+.pw-slot b { font-family: var(--num); font-size: 20px; font-weight: 400; color: var(--ink); letter-spacing: 0.02em; }
+.pw-slot span { font-size: 11.5px; color: var(--dim); }
+
+.pw-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  margin-top: auto; padding: 3px; border-radius: 10px;
+}
+.pw-tabs div {
+  text-align: center; font-size: 12px; font-weight: 600; padding: 6px;
+  border-radius: 7px; color: var(--dim); cursor: pointer;
+}
+.pw-tabs .on {
+  background: linear-gradient(180deg, #253020 0%, #1b2418 100%);
+  border: 1px solid var(--pistachio-edge); color: var(--pistachio);
+}
+
+/* ==========================================================================
+   ЭКРАН 1 · DECK (302px | 1fr | 268px)
+   ========================================================================== */
+.deck-grid {
+  display: grid; grid-template-columns: 302px 1fr 268px; gap: 12px; height: 632px;
+}
+
+.audio-col { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* Плеер с обложкой и прогресс-баром */
+.np-well { padding: 11px; }
+.np-box { display: flex; gap: 12px; align-items: center; }
+.np-art {
+  width: 54px; height: 54px; border-radius: 10px; flex: none;
+  background:
+    radial-gradient(circle at 50% 50%, #14120e 0 18%, transparent 19%),
+    linear-gradient(135deg, #433722 0%, #c8a464 52%, #241d12 100%);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 4px 10px rgba(0,0,0,.45);
+}
+.np-meta { min-width: 0; flex: 1; }
+.np-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.np-meta h3 { margin: 0; font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge); color: var(--pistachio); flex: none;
+}
+.np-meta p { margin: 2px 0 8px; font-size: 12px; color: var(--champagne); }
+.np-prog { height: 3px; border-radius: 2px; background: #1d221c; overflow: hidden; }
+.np-prog i { display: block; width: 64%; height: 100%; background: var(--pistachio); border-radius: 2px; }
+
+.tp-row { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; margin-top: 10px; }
+.tp-row .tkey { height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+
+/* Ювелирный поворотный регулятор громкости (B&O style) */
+.dial-block { display: flex; flex-direction: column; align-items: center; margin: 2px 0; }
+.dial { width: 196px; height: 196px; position: relative; }
+.dial-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none;
+}
+.dial-num {
+  font-family: var(--num); font-size: 62px; font-weight: 400; line-height: 0.86; color: var(--ink);
+  display: flex; align-items: flex-start;
+}
+.dial-num sup { font-size: 24px; color: var(--pistachio); margin-left: 2px; margin-top: 4px; }
+.dial-sub { font-size: 11.5px; color: var(--dim); margin-top: 4px; font-weight: 500; }
+
+.vol-pills { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: 100%; }
+.vol-pills div {
+  height: 35px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+
+.out-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 8px; }
+.out-btn { padding: 9px 11px; border-radius: 12px; position: relative; }
+.out-btn b { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+.out-btn b i { width: 7px; height: 7px; border-radius: 50%; background: #333a31; }
+.out-btn.tint b i { background: var(--pistachio); box-shadow: 0 0 6px var(--pistachio); }
+.out-btn span { display: block; font-size: 11px; color: var(--dim); margin-top: 3px; }
+.out-btn.tint span { color: var(--pistachio-soft); }
+
+/* Центр: Матрица запуска 4×2 + 5 системных клавиш */
+.center-col { display: grid; grid-template-rows: 1fr auto; gap: 12px; min-height: 0; }
+.launch-card { display: flex; flex-direction: column; padding: 15px; min-height: 0; }
+.launch-grid {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+}
+.app-key {
+  padding: 13px; border-radius: 15px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.app-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.app-ico {
+  width: 40px; height: 40px; border-radius: 11px;
+  background: var(--well); border: 1px solid #242a22;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.7);
+}
+.app-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.app-led {
+  width: 14px; height: 3.5px; border-radius: 2px; background: var(--pistachio);
+  box-shadow: 0 0 8px rgba(184, 220, 159, 0.65);
+}
+.app-key b { font-size: 14.5px; font-weight: 700; display: block; letter-spacing: -0.01em; }
+.app-key small { font-size: 11px; color: var(--dim); display: block; margin-top: 2px; }
+
+/* Главная акцентная плитка FACEIT + CS2 */
+.app-key.hero {
+  background: linear-gradient(160deg, #273422 0%, #171f15 100%);
+  border-color: #4a6340;
+}
+.app-key.hero .app-ico {
+  background: linear-gradient(180deg, #c6e6af 0%, #9fc585 100%);
+  border-color: #d6f2c1;
+  box-shadow: 0 4px 12px rgba(184, 220, 159, 0.2);
+}
+.app-key.hero small { color: var(--pistachio); font-weight: 600; }
+
+.ops-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.op-key {
+  height: 80px; border-radius: 15px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; font-size: 12.5px; font-weight: 600;
+}
+
+/* ==========================================================================
+   ЭКРАН 2 · SOLO: ПРИКРОВАТНЫЙ ХРОНОМЕТР И FM-ТЮНЕР (05)
+   ========================================================================== */
+.solo-grid {
+  display: grid; grid-template-columns: 1fr 268px; gap: 12px; height: 632px;
+}
+.solo-main {
+  display: grid; grid-template-rows: 1fr auto auto; gap: 12px;
+}
+.clock-card {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 32px;
+  background:
+    radial-gradient(90% 95% at 18% 20%, rgba(184, 220, 159, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, #161a15 0%, #0e100e 100%);
+}
+.clock-card::after {
+  content: ""; position: absolute; left: 32px; right: 32px; bottom: 20px; height: 1px;
+  background: linear-gradient(90deg, var(--border-hi), transparent 70%);
+}
+.big-time {
+  font-family: var(--num); font-size: 224px; font-weight: 400; line-height: 0.78;
+  letter-spacing: -0.025em; color: var(--ink);
+}
+.big-time em { font-style: normal; color: var(--pistachio); padding: 0 4px; }
+.clock-side {
+  text-align: right; display: flex; flex-direction: column; justify-content: space-between;
+  height: 168px; align-items: flex-end;
+}
+.ambient-tag {
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge);
+  color: var(--pistachio); font-size: 11.5px; font-weight: 600;
+}
+.clock-date b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.clock-date span { display: block; font-size: 14px; color: var(--champagne); margin-top: 3px; }
+
+/* Стеклянная шкала FM-тюнера */
+.tuner-card { padding: 16px 20px; }
+.tuner-top { display: flex; align-items: center; gap: 14px; }
+.tuner-station .freq-num {
+  font-family: var(--mono); font-size: 11px; color: var(--pistachio); letter-spacing: 0.06em;
+}
+.tuner-station h3 { margin: 2px 0 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+.tuner-station p { margin: 2px 0 0; font-size: 12.5px; color: var(--champagne); }
+
+.tuner-eq { display: flex; gap: 3px; align-items: flex-end; height: 24px; margin-left: 10px; }
+.tuner-eq i { width: 3.5px; border-radius: 2px; background: var(--pistachio); display: block; }
+
+.tuner-ctl { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.rbtn { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.rbtn.play { width: 56px; height: 56px; }
+
+.freq-window {
+  position: relative; margin-top: 14px; height: 60px; padding: 0 28px;
+  overflow: hidden;
+}
+.freq-ticks-major {
+  position: absolute; left: 24px; right: 24px; top: 9px; height: 14px;
+  background: repeating-linear-gradient(90deg, #4b5648 0 1.5px, transparent 1.5px 48px);
+}
+.freq-ticks-minor {
+  position: absolute; left: 24px; right: 24px; top: 13px; height: 8px;
+  background: repeating-linear-gradient(90deg, #282e27 0 1px, transparent 1px 9.6px);
+}
+.freq-needle {
+  position: absolute; top: 5px; bottom: 5px; left: 9%; width: 2.5px;
+  border-radius: 2px; background: var(--pistachio);
+  box-shadow: 0 0 10px rgba(184, 220, 159, 0.75);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.freq-needle::before {
+  content: ""; position: absolute; top: -2px; left: -3px; width: 8.5px; height: 6px;
+  border-radius: 2px; background: var(--pistachio);
+}
+.freq-names {
+  position: absolute; left: 28px; right: 28px; bottom: 9px;
+  display: grid; grid-template-columns: repeat(6, 1fr); text-align: center;
+  font-size: 13.5px; font-weight: 600; color: var(--dim);
+}
+.freq-names span { cursor: pointer; padding: 2px 0; }
+.freq-names .on { color: var(--ink); font-weight: 700; }
+
+.solo-bottom { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; }
+.alarm-card { display: flex; align-items: center; gap: 14px; padding: 13px 18px; }
+.alarm-time { font-family: var(--num); font-size: 46px; line-height: 0.92; color: var(--ink); }
+.alarm-meta b { display: block; font-size: 13px; color: var(--pistachio); }
+.alarm-meta span { font-size: 11.5px; color: var(--dim); }
+.toggle-pill {
+  margin-left: auto; width: 62px; height: 34px; border-radius: 999px;
+  background: var(--pistachio-well); border: 1px solid var(--pistachio-edge);
+  position: relative; cursor: pointer;
+}
+.toggle-pill::after {
+  content: ""; position: absolute; right: 3px; top: 3px; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--pistachio);
+  box-shadow: 0 2px 5px rgba(0,0,0,.5);
+}
+
+.tv-quick { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; gap: 8px; }
+.tv-quick small { font-size: 12px; color: var(--dim); font-weight: 600; margin-right: 4px; }
+.tv-quick .ch-pill { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+
+/* ==========================================================================
+   ЭКРАН 3 · SOLO TV & CS LIVE
+   ========================================================================== */
+.tv-main { display: grid; grid-template-rows: 1fr auto; gap: 12px; }
+.tv-screen {
+  border-radius: 18px; border: 1px solid var(--border-hi); overflow: hidden; position: relative;
+  background:
+    radial-gradient(75% 70% at 50% 42%, #202b1c 0%, #0d110c 64%, #060706 100%);
+  padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: inset 0 1px 0 var(--bevel-light), 0 12px 28px rgba(0,0,0,.45);
+}
+.tv-top { display: flex; justify-content: space-between; align-items: center; }
+.match-pill {
+  display: flex; align-items: center; gap: 12px; padding: 7px 15px;
+  border-radius: 11px; background: rgba(9, 11, 9, 0.88); border: 1px solid var(--border-hi);
+  font-size: 13.5px; font-weight: 700;
+}
+.match-pill b { font-family: var(--num); font-size: 26px; color: var(--pistachio); font-weight: 400; }
+.live-tag {
+  padding: 5px 11px; border-radius: 999px; background: var(--coral-well);
+  border: 1px solid var(--coral-edge); color: #f08b7b; font-size: 11px; font-weight: 700;
+}
+.tv-play-center { align-self: center; text-align: center; }
+.tv-play-ring {
+  width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 8px;
+  background: rgba(184, 220, 159, 0.14); border: 1.5px solid var(--pistachio);
+  display: flex; align-items: center; justify-content: center;
+}
+.tv-bot { display: flex; justify-content: space-between; align-items: flex-end; }
+.tv-bot h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.tv-bot p { margin: 3px 0 0; font-size: 12.5px; color: var(--champagne); }
+.tv-bar { display: flex; align-items: center; gap: 8px; padding: 11px 14px; }
+.tv-bar small { font-size: 12px; color: var(--dim); margin-right: 4px; font-weight: 600; }
+.tv-bar .ch { padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+
+/* ==========================================================================
+   ЭКРАН 4 · ТРЕВОГА / ОТКЛЮЧЕНИЕ + ШТОРКА SYS
+   ========================================================================== */
+.drawer-overlay {
+  position: absolute; inset: 0; background: rgba(4, 5, 4, 0.68); display: flex; z-index: 10;
+}
+.drawer-sheet {
+  width: 336px; height: 100%;
+  background: linear-gradient(180deg, #141714 0%, #0d0f0d 100%);
+  border-right: 1px solid var(--pistachio-edge);
+  padding: 22px 18px; display: flex; flex-direction: column; gap: 15px;
+  box-shadow: 24px 0 60px rgba(0,0,0,.8);
+}
+.drawer-h { display: flex; justify-content: space-between; align-items: center; }
+.drawer-h b { font-size: 17px; letter-spacing: -0.01em; }
+.d-lbl { font-size: 11.5px; font-weight: 600; color: var(--dim); margin-bottom: 6px; }
+.d-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.d-modes div { padding: 11px; text-align: center; border-radius: 11px; font-size: 12.5px; font-weight: 700; }
+.d-input {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  color: var(--ink); font-family: var(--mono); font-size: 13px;
+}
+
+.alert-card.danger {
+  background: linear-gradient(180deg, #271513 0%, #190e0d 100%);
+  border-color: var(--coral);
+}
+.alert-card.danger::before {
+  background: linear-gradient(90deg, transparent, var(--coral), transparent); opacity: 0.9;
+}
+.alert-card.danger b { color: #ffb9ae; }
+.alert-card.danger .al-badge { background: #3b1915; border-color: var(--coral); color: #ff9c8e; }
+
+.power-card.soon { border-color: var(--amber-edge); }
+.power-card.soon .pw-state { color: var(--amber); }
+
+.note { font-size: 13px; color: var(--dim); margin: 14px 0 0; line-height: 1.55; }
+.note b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <div class="doc-head">
+    <div>
+      <h1>Qwiqly Deck — Pistachio Luxury Edition</h1>
+      <p>Доведённая до индустриального премиума дизайн-система (01 + 05): двухслойный анодированный графит с микро-фаской света, фрезерованные колодцы дисплеев, ювелирный поворотный регулятор звука с 28 рисками (кликабельный прямо в макете!), чистые строки графиков с терракотовой гранью и полноширинная лента новостей.</p>
+    </div>
+  </div>
+
+  <!-- Палитра материалов -->
+  <div class="palette-strip">
+    <div class="sw"><i style="background:#080908"></i><div><b>Обсидиан</b><span>#080908 · шасси</span></div></div>
+    <div class="sw"><i style="background:linear-gradient(180deg,#151815,#0f110f)"></i><div><b>Анодир. графит</b><span>#151815 · панели</span></div></div>
+    <div class="sw"><i style="background:linear-gradient(180deg,#20241f,#161915)"></i><div><b>Профиль клавиш</b><span>#20241F · фаска</span></div></div>
+    <div class="sw"><i style="background:#b8dc9f"></i><div><b>Фисташка</b><span>#B8DC9F · основной</span></div></div>
+    <div class="sw"><i style="background:#d8c8aa"></i><div><b>Шампань</b><span>#D8C8AA · детали</span></div></div>
+    <div class="sw"><i style="background:#e5af5e"></i><div><b>Медовый</b><span>#E5AF5E · внимание</span></div></div>
+    <div class="sw"><i style="background:#e06d5a"></i><div><b>Терракота</b><span>#E06D5A · тревога</span></div></div>
+  </div>
+
+  <!-- Переключатель экранов -->
+  <div class="switcher-bar">
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn on" data-show="all">Все 4 экрана</button>
+      <button type="button" class="tab-btn" data-show="s1">1 · DECK (ПК и Звук)</button>
+      <button type="button" class="tab-btn" data-show="s2">2 · SOLO (Часы и Радио)</button>
+      <button type="button" class="tab-btn" data-show="s3">3 · SOLO (TV и CS LIVE)</button>
+      <button type="button" class="tab-btn" data-show="s4">4 · Тревога + Меню SYS</button>
+    </div>
+    <div class="bar-actions">
+      <button type="button" class="view-toggle" id="bezelToggle">Корпус iPad: Белый</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       ЭКРАН 1 · РЕЖИМ DECK (ИНТЕРАКТИВНЫЙ РЕГУЛЯТОР ЗВУКА!)
+       ==================================================================== -->
+  <section class="sec-block" id="s1">
+    <div class="sec-title">
+      <h2>1 · Режим DECK — главный кокпит ПК (попробуй нажать 15 / 30 / 50 / 75 / 100 / M)</h2>
+      <span>1024 × 768 · фрезерованная шкала громкости, LED-риски активных программ, единая линия низа</span>
+    </div>
+    <div class="stage"><div class="bezel"><div class="ipad">
+
+      <!-- Верхняя шина -->
+      <div class="rail">
+        <div class="tkey sys-btn"><i class="led-bar"></i>SYS</div>
+        <div class="brand-mark"><b>Qwiqly</b><span>Deck</span></div>
+        <div class="vitals">
+          <div class="v-pill">CPU <b>5%</b>
+            <svg viewBox="0 0 36 12"><polyline fill="none" stroke="#b8dc9f" stroke-width="1.5" points="0,9 6,8 12,10 18,5 24,7 30,4 36,6"/></svg>
+          </div>
+          <div class="v-pill">GPU <b>39°</b>
+            <svg viewBox="0 0 36 12"><polyline fill="none" stroke="#b8dc9f" stroke-width="1.5" points="0,8 7,7 14,8 21,6 28,7 36,5"/></svg>
+          </div>
+          <div class="v-pill">RAM <b>65%</b></div>
+          <div class="v-pill">LAN <b>↓ 126</b> KB/s</div>
+          <div class="v-pill">C: <b>37.9</b> GB</div>
+        </div>
+        <div class="rail-right">
+          <div class="status-chip"><i></i>TG бот</div>
+          <div class="rail-clock">06:32</div>
+        </div>
+      </div>
+
+      <!-- Рабочая сетка -->
+      <div class="deck-grid">
+
+        <!-- Левая колонка: Музыка + Поворотное колесо громкости -->
+        <div class="card audio-col">
+          <div>
+            <div class="well np-well">
+              <div class="np-box">
+                <div class="np-art"></div>
+                <div class="np-meta">
+                  <div class="np-top">
+                    <h3>Тону</h3>
+                    <span class="src-tag">Chrome</span>
+                  </div>
+                  <p>HOLLYFLAME</p>
+                  <div class="np-prog"><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="tp-row">
+              <div class="tkey"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f2f4ef" d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></div>
+              <div class="tkey active"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#0a1008" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div>
+              <div class="tkey"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f2f4ef" d="M16 5h2v14h-2zM14.5 12 5 19V5z"/></svg></div>
+            </div>
+          </div>
+
+          <!-- Прецизионный поворотный регулятор громкости -->
+          <div class="dial-block">
+            <div class="dial">
+              <svg id="volDialSvg" width="196" height="196" viewBox="0 0 196 196">
+                <defs>
+                  <linearGradient id="knobMetal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#252a24"/>
+                    <stop offset="100%" stop-color="#131613"/>
+                  </linearGradient>
+                </defs>
+                <!-- Внешний колодец -->
+                <circle cx="98" cy="98" r="88" fill="#070807" stroke="#1f241e" stroke-width="1"/>
+                <!-- Риски шкалы (генерируются скриптом) -->
+                <g id="dialTicks"></g>
+                <!-- Фоновая и активная дуги -->
+                <circle cx="98" cy="98" r="73" fill="none" stroke="#1a1f19" stroke-width="8"
+                        stroke-dasharray="344 459" transform="rotate(135 98 98)" stroke-linecap="round"/>
+                <circle id="dialArc" cx="98" cy="98" r="73" fill="none" stroke="#b8dc9f" stroke-width="8"
+                        stroke-dasharray="258 459" transform="rotate(135 98 98)" stroke-linecap="round"/>
+                <!-- Точёная шайба -->
+                <circle cx="98" cy="98" r="57" fill="url(#knobMetal)" stroke="#31382f" stroke-width="1.2"/>
+                <circle cx="98" cy="98" r="50" fill="#121512" stroke="#1d221c" stroke-width="1"/>
+                <!-- Поворотная метка на шайбе -->
+                <g id="dialPointer" transform="rotate(67.5 98 98)">
+                  <circle cx="98" cy="54" r="3.2" fill="#b8dc9f"/>
+                </g>
+              </svg>
+              <div class="dial-center">
+                <div class="dial-num"><span id="dialValText">75</span><sup>%</sup></div>
+                <span class="dial-sub" id="dialSubText">мастер-уровень</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="vol-pills" id="volPills">
+              <div class="tkey coral" data-v="0">M</div>
+              <div class="tkey" data-v="15">15</div>
+              <div class="tkey" data-v="30">30</div>
+              <div class="tkey" data-v="50">50</div>
+              <div class="tkey tint" data-v="75">75</div>
+              <div class="tkey" data-v="100">100</div>
+            </div>
+            <div class="out-row">
+              <div class="tkey tint out-btn"><b>Наушники <i></i></b><span>Realtek HD · активен</span></div>
+              <div class="tkey out-btn"><b>Bluetooth <i></i></b><span>не подключён</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Центральная колонка: Запуск + Системные операции -->
+        <div class="center-col">
+          <div class="card launch-card">
+            <div class="card-h"><span>Матрица запуска</span><em>3 процесса активно</em></div>
+            <div class="launch-grid">
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#b8dc9f" d="M21 4 3 11l6.5 2.4L18 7l-6 7.8V20l3.4-3.3L19 19z"/></svg></div>
+                  <span class="app-led"></span>
+                </div>
+                <div><span class="app-idx">01</span><b>Telegram</b><small>в фоне</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#d8c8aa" d="M19 6a14 14 0 0 0-3.6-1.1l-.4.8a12 12 0 0 0-6 0l-.4-.8A14 14 0 0 0 5 6C2.8 9.3 2.3 12.6 2.6 15.8A14 14 0 0 0 7 18l.9-1.4c-.5-.2-1-.5-1.5-.8.4.3 2.7 1.3 5.6 1.3s5.2-1 5.6-1.3c-.5.3-1 .6-1.5.8L17 18a14 14 0 0 0 4.4-2.2c.4-3.6-.5-6.8-2.4-9.8zM9.5 13.8c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5zm5 0c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5z"/></svg></div>
+                  <span class="app-led"></span>
+                </div>
+                <div><span class="app-idx">02</span><b>Discord</b><small>голосовой</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#f2f4ef" stroke-width="1.9"/><circle cx="12" cy="12" r="3.4" fill="#b8dc9f"/></svg></div>
+                  <span class="app-led"></span>
+                </div>
+                <div><span class="app-idx">03</span><b>Chrome</b><small>воспроизведение</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#c4cbc0" stroke-width="1.8"/><circle cx="9" cy="14.5" r="2.1" fill="#f2f4ef"/><circle cx="15" cy="9.5" r="2.1" fill="#b8dc9f"/><path stroke="#f2f4ef" stroke-width="1.9" d="M10.5 13.3 13.6 10.8"/></svg></div>
+                </div>
+                <div><span class="app-idx">04</span><b>Steam</b><small>библиотека</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#e5af5e" d="M6 5h12v3.2H9.8v2.4H16v3H9.8V19H6z"/></svg></div>
+                </div>
+                <div><span class="app-idx">05</span><b>FACEIT</b><small>клиент</small></div>
+              </div>
+
+              <div class="tkey app-key hero">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#0a1008" d="M5 5h10v3H8.5v2H14v2.8H8.5V18H5zm12 6h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg></div>
+                </div>
+                <div><span class="app-idx" style="color:#96bc7c">06 · СТЕК</span><b>FACEIT + CS2</b><small>античит + игра</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="#b8dc9f" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="#b8dc9f"/><path stroke="#b8dc9f" stroke-width="1.7" d="M12 3.5v3.5M12 17v3.5M3.5 12H7m10 0h3.5"/></svg></div>
+                </div>
+                <div><span class="app-idx">07</span><b>CS2</b><small>быстрый старт</small></div>
+              </div>
+
+              <div class="tkey app-key">
+                <div class="app-top">
+                  <div class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="5.8" fill="none" stroke="#d8c8aa" stroke-width="1.9"/><path stroke="#d8c8aa" stroke-width="2.3" stroke-linecap="round" d="M15 9.5 19.8 5"/></svg></div>
+                </div>
+                <div><span class="app-idx">08</span><b>PUBG</b><small>Battlegrounds</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ops-row">
+            <div class="tkey op-key">
+              <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#b8dc9f" stroke-width="2" stroke-linecap="round" d="m6 8 4 4-4 4m6 0h6"/></svg>
+              Cursor
+            </div>
+            <div class="tkey op-key">
+              <svg width="19" height="19" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8" fill="none" stroke="#c4cbc0" stroke-width="1.7"/><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M4.2 12h15.6M12 4.2c2.7 3 2.7 12.6 0 15.6"/></svg>
+              Flush DNS
+            </div>
+            <div class="tkey op-key">
+              <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M5 7h14M9 7V4.5h6V7m-7.8 0 .9 12h7.8l.9-12"/></svg>
+              Корзина
+            </div>
+            <div class="tkey coral op-key">
+              <svg width="19" height="19" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="#e06d5a" stroke-width="1.8"/><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+              Блок ПК
+            </div>
+            <div class="tkey coral op-key">
+              <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M17.5 14.5A6.8 6.8 0 0 1 9.5 6.5a6.8 6.8 0 1 0 8 8z"/></svg>
+              Сон ПК
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: Киев -->
+        <div class="city-col">
+          <div class="card wx-card">
+            <div class="card-h"><span>Погода · Киев</span><em>Open-Meteo</em></div>
+            <div class="wx-main">
+              <div class="wx-temp">0<sup>°</sup></div>
+              <div class="wx-meta"><b>Снег</b>ощущается −3°</div>
+              <svg width="42" height="42" viewBox="0 0 24 24">
+                <path fill="none" stroke="#889184" stroke-width="1.5" d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z"/>
+                <path stroke="#b8dc9f" stroke-width="1.7" stroke-linecap="round" d="M9 18v2M12 18v3M15 18v2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card alert-card">
+            <div class="card-h"><span>Воздушная тревога</span></div>
+            <div class="alert-row">
+              <b>Отбой</b>
+              <span class="al-badge">спокойно</span>
+            </div>
+            <div class="alert-sub">Киев · без угроз</div>
+          </div>
+
+          <div class="card power-card">
+            <div class="card-h"><span>Электросеть · 46.1</span><em>Yasno · ДТЭК</em></div>
+            <div class="pw-hero">
+              <div class="pw-state">Свет есть</div>
+              <div class="pw-timer">−03:28</div>
+            </div>
+            <div class="pw-sub">следующее отключение в 11:00</div>
+
+            <div class="well timeline-well">
+              <div class="bar24">
+                <i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i class="now"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i>
+              </div>
+              <div class="bar-hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+
+            <div class="pw-slots">
+              <div class="pw-slot"><b>11:00 – 17:00</b><span>6 часов</span></div>
+              <div class="pw-slot"><b>21:00 – 24:00</b><span>3 часа</span></div>
+            </div>
+
+            <div class="well pw-tabs">
+              <div class="on">Сегодня</div>
+              <div>Завтра</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Полноширинная лента новостей -->
+      <div class="ticker">
+        <div class="ticker-badge"><i class="led-bar" style="width:6px;height:6px;border-radius:50%"></i>ЭФИР</div>
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <span><span class="src-pill">BBC</span>Трамп и Кремль объявили о согласовании перемирия в Украине на Новый год</span>
+            <i class="t-div"></i>
+            <span><span class="src-pill">УП</span>Киев: обновлены графики стабилизационных отключений света для очереди 46.1</span>
+            <i class="t-div"></i>
+            <span><span class="src-pill">DW</span>Евросоюз утвердил новый пакет энергетической поддержки Украины</span>
+          </div>
+        </div>
+      </div>
+
+    </div></div></div>
+    <p class="note"><b>Что даёт ощущение дорогой вещи:</b> 1) точёная шайба громкости с 28 градуировочными рисками и живой меткой; 2) фрезерованные тёмные колодцы под плеером, шкалой 24ч и вкладками; 3) слоты отключений оформлены строгими карточками с тонкой терракотовой гранью вместо красных пятен; 4) лента новостей с мягким затуханием у правого края и аккуратными бейджами источников.</p>
+  </section>
+
+  <!-- ====================================================================
+       ЭКРАН 2 · SOLO: ПРИКРОВАТНЫЙ ХРОНОМЕТР И РАДИО (КЛИКАБЕЛЬНАЯ ШКАЛА!)
+       ==================================================================== -->
+  <section class="sec-block" id="s2">
+    <div class="sec-title">
+      <h2>2 · Режим SOLO — прикроватные часы и FM-тюнер (попробуй понажимать станции на шкале)</h2>
+      <span>Плавный ход стрелки тюнера, спокойный ночной контраст, единая правая колонка</span>
+    </div>
+    <div class="stage"><div class="bezel"><div class="ipad">
+
+      <div class="rail">
+        <div class="tkey sys-btn"><i class="led-bar"></i>SYS</div>
+        <div class="brand-mark"><b>Nightwire</b><span>Solo</span></div>
+        <div class="seg-switch">
+          <span class="on">Часы и Радио</span>
+          <span>TV · Стримы</span>
+        </div>
+        <div class="rail-right">
+          <div class="v-pill">ПК в спящем режиме</div>
+          <div class="status-chip"><i></i>Будильник 07:00</div>
+        </div>
+      </div>
+
+      <div class="solo-grid">
+        <div class="solo-main">
+
+          <div class="card clock-card">
+            <div class="big-time">06<em>:</em>32</div>
+            <div class="clock-side">
+              <div class="ambient-tag">Ночной режим экрана</div>
+              <div class="clock-date">
+                <b>Пятница</b>
+                <span>12 декабря · Киев</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card tuner-card">
+            <div class="tuner-top">
+              <div class="tuner-station">
+                <div class="freq-num" id="stFreq">STREAM · 98.4 MHz</div>
+                <h3 id="stTitle">Chillout Lounge</h3>
+                <p>0nlineradio · чистый поток без рекламы</p>
+              </div>
+              <div class="tuner-eq">
+                <i style="height:8px"></i><i style="height:19px"></i><i style="height:13px"></i><i style="height:23px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:11px"></i>
+              </div>
+              <div class="tuner-ctl">
+                <div class="tkey rbtn" id="stPrev"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f2f4ef" d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></div>
+                <div class="tkey active rbtn play"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#0a1008" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div>
+                <div class="tkey rbtn" id="stNext"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f2f4ef" d="M16 5h2v14h-2zM14.5 12 5 19V5z"/></svg></div>
+              </div>
+            </div>
+
+            <div class="well freq-window">
+              <div class="freq-ticks-major"></div>
+              <div class="freq-ticks-minor"></div>
+              <div class="freq-needle" id="freqNeedle"></div>
+              <div class="freq-names" id="freqNames">
+                <span class="on" data-idx="0" data-name="Chillout Lounge" data-f="98.4 MHz">Chill</span>
+                <span data-idx="1" data-name="Midnight Jazz" data-f="100.2 MHz">Jazz</span>
+                <span data-idx="2" data-name="Club &amp; Dance" data-f="102.6 MHz">Dance</span>
+                <span data-idx="3" data-name="Classic Rock" data-f="104.8 MHz">Rock</span>
+                <span data-idx="4" data-name="Top Hits FM" data-f="106.5 MHz">Hits</span>
+                <span data-idx="5" data-name="Retro 80s Wave" data-f="107.9 MHz">80s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="solo-bottom">
+            <div class="card alarm-card">
+              <div>
+                <small style="font-size:11px;color:var(--dim);display:block;margin-bottom:2px">Будильник</small>
+                <div class="alarm-time">07:00</div>
+              </div>
+              <div class="alarm-meta"><b>Активен</b><span>звонок через 28 мин</span></div>
+              <div class="toggle-pill"></div>
+            </div>
+
+            <div class="card tv-quick">
+              <small>TV</small>
+              <div class="tkey ch-pill">Rock</div>
+              <div class="tkey ch-pill">Rap</div>
+              <div class="tkey ch-pill">Pop</div>
+              <div class="tkey coral ch-pill">CS LIVE</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Правая колонка Киева -->
+        <div class="city-col">
+          <div class="card wx-card">
+            <div class="card-h"><span>Погода · Киев</span><em>Open-Meteo</em></div>
+            <div class="wx-main">
+              <div class="wx-temp">0<sup>°</sup></div>
+              <div class="wx-meta"><b>Снег</b>ощущается −3°</div>
+              <svg width="42" height="42" viewBox="0 0 24 24">
+                <path fill="none" stroke="#889184" stroke-width="1.5" d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z"/>
+                <path stroke="#b8dc9f" stroke-width="1.7" stroke-linecap="round" d="M9 18v2M12 18v3M15 18v2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card alert-card">
+            <div class="card-h"><span>Воздушная тревога</span></div>
+            <div class="alert-row"><b>Отбой</b><span class="al-badge">спокойно</span></div>
+            <div class="alert-sub">Киев · без угроз</div>
+          </div>
+          <div class="card power-card">
+            <div class="card-h"><span>Электросеть · 46.1</span><em>Yasno · ДТЭК</em></div>
+            <div class="pw-hero"><div class="pw-state">Свет есть</div><div class="pw-timer">−03:28</div></div>
+            <div class="pw-sub">следующее отключение в 11:00</div>
+            <div class="well timeline-well">
+              <div class="bar24">
+                <i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i class="now"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i>
+              </div>
+              <div class="bar-hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+            <div class="pw-slots">
+              <div class="pw-slot"><b>11:00 – 17:00</b><span>6 часов</span></div>
+              <div class="pw-slot"><b>21:00 – 24:00</b><span>3 часа</span></div>
+            </div>
+            <div class="well pw-tabs"><div class="on">Сегодня</div><div>Завтра</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-badge"><i class="led-bar" style="width:6px;height:6px;border-radius:50%"></i>ЭФИР</div>
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <span><span class="src-pill">BBC</span>Трамп и Кремль объявили о согласовании перемирия в Украине на Новый год</span>
+            <i class="t-div"></i>
+            <span><span class="src-pill">УП</span>Киев: обновлены графики стабилизационных отключений света для очереди 46.1</span>
+          </div>
+        </div>
+      </div>
+
+    </div></div></div>
+  </section>
+
+  <!-- ====================================================================
+       ЭКРАН 3 · SOLO TV & CS LIVE
+       ==================================================================== -->
+  <section class="sec-block" id="s3">
+    <div class="sec-title">
+      <h2>3 · Режим SOLO TV — Music TV и киберспортивные эфиры CS LIVE</h2>
+      <span>Широкий монитор трансляции + контроль света и тревоги справа</span>
+    </div>
+    <div class="stage"><div class="bezel"><div class="ipad">
+
+      <div class="rail">
+        <div class="tkey sys-btn"><i class="led-bar"></i>SYS</div>
+        <div class="brand-mark"><b>Nightwire</b><span>TV</span></div>
+        <div class="seg-switch">
+          <span>Часы и Радио</span>
+          <span class="on">TV · Стримы</span>
+        </div>
+        <div class="rail-right">
+          <div class="status-chip"><i></i>HLS · 720p</div>
+          <div class="rail-clock">20:42</div>
+        </div>
+      </div>
+
+      <div class="solo-grid">
+        <div class="tv-main">
+          <div class="tv-screen">
+            <div class="tv-top">
+              <div class="match-pill"><span>NAVI</span><b>11 : 8</b><span>SPIRIT</span></div>
+              <span class="live-tag">● CS2 LIVE · MAINCAST</span>
+            </div>
+            <div class="tv-play-center">
+              <div class="tv-play-ring"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#b8dc9f" d="M8 5v14l11-7z"/></svg></div>
+              <span style="font-size:12px;color:var(--dim)">тап по видео — развернуть на весь экран</span>
+            </div>
+            <div class="tv-bot">
+              <div><h3>cs2_maincast</h3><p>BLAST Premier · Mirage · прямой эфир</p></div>
+              <div style="display:flex;gap:8px">
+                <div class="tkey" style="padding:8px 14px;font-size:12px;font-weight:700">Стоп</div>
+                <div class="tkey tint" style="padding:8px 14px;font-size:12px;font-weight:700">Полный экран</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card tv-bar">
+            <small>Музыка</small>
+            <div class="tkey ch">Rock</div>
+            <div class="tkey ch">Rap</div>
+            <div class="tkey ch">Pop</div>
+            <small style="margin-left:10px">CS LIVE</small>
+            <div class="tkey active ch">● Maincast</div>
+            <div class="tkey tint ch">● Streamcast</div>
+            <div class="tkey ch">leniniw</div>
+            <div class="tkey ch">aunkere</div>
+          </div>
+        </div>
+
+        <div class="city-col">
+          <div class="card wx-card">
+            <div class="card-h"><span>Погода · Киев</span><em>вечер</em></div>
+            <div class="wx-main">
+              <div class="wx-temp">−1<sup>°</sup></div>
+              <div class="wx-meta"><b>Снег</b>ветер 3 м/с</div>
+            </div>
+          </div>
+          <div class="card alert-card">
+            <div class="card-h"><span>Воздушная тревога</span></div>
+            <div class="alert-row"><b>Отбой</b><span class="al-badge">спокойно</span></div>
+            <div class="alert-sub">Киев</div>
+          </div>
+          <div class="card power-card soon">
+            <div class="card-h"><span>Электросеть · 46.1</span><em style="color:var(--amber)">скоро слот</em></div>
+            <div class="pw-hero"><div class="pw-state">Скоро выкл</div><div class="pw-timer" style="color:var(--amber)">−00:18</div></div>
+            <div class="pw-sub">отключение в 21:00</div>
+            <div class="well timeline-well">
+              <div class="bar24">
+                <i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i class="now"></i><i class="off"></i><i class="off"></i><i class="off"></i>
+              </div>
+              <div class="bar-hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+            <div class="pw-slots">
+              <div class="pw-slot"><b>21:00 – 24:00</b><span style="color:var(--amber)">через 18 мин</span></div>
+            </div>
+            <div class="well pw-tabs"><div class="on">Сегодня</div><div>Завтра</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-badge"><i class="led-bar" style="width:6px;height:6px;border-radius:50%"></i>ЭФИР</div>
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <span><span class="src-pill">BBC</span>Трамп и Кремль объявили о согласовании перемирия в Украине на Новый год</span>
+            <i class="t-div"></i>
+            <span><span class="src-pill">УП</span>Киев: до планового отключения очереди 46.1 осталось 18 минут</span>
+          </div>
+        </div>
+      </div>
+
+    </div></div></div>
+  </section>
+
+  <!-- ====================================================================
+       ЭКРАН 4 · ТРЕВОГА / ОТКЛЮЧЕНИЕ + ШТОРКА SYS
+       ==================================================================== -->
+  <section class="sec-block" id="s4">
+    <div class="sec-title">
+      <h2>4 · Системная шторка SYS и аварийные состояния (Тревога + Нет света)</h2>
+      <span>Благородная терракота вместо резкого красного — читается мгновенно, не слепит ночью</span>
+    </div>
+    <div class="stage"><div class="bezel"><div class="ipad">
+
+      <div class="rail">
+        <div class="tkey sys-btn"><i class="led-bar"></i>SYS</div>
+        <div class="brand-mark"><b>Qwiqly</b><span>Deck</span></div>
+        <div class="vitals">
+          <div class="v-pill">CPU <b>12%</b></div>
+          <div class="v-pill">GPU <b>48°</b></div>
+          <div class="v-pill">RAM <b>68%</b></div>
+        </div>
+        <div class="rail-right">
+          <div class="status-chip"><i></i>TG бот</div>
+          <div class="rail-clock">21:14</div>
+        </div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="card"></div>
+        <div class="card"></div>
+        <div class="city-col">
+          <div class="card wx-card">
+            <div class="card-h"><span>Погода · Киев</span></div>
+            <div class="wx-main"><div class="wx-temp">−1<sup>°</sup></div><div class="wx-meta"><b>Снег</b>ночь</div></div>
+          </div>
+          <div class="card alert-card danger">
+            <div class="card-h"><span style="color:#f5a396">Воздушная тревога</span></div>
+            <div class="alert-row"><b>ТРЕВОГА</b><span class="al-badge">● активна</span></div>
+            <div class="alert-sub" style="color:#e39588">Киев · пройдите в укрытие</div>
+          </div>
+          <div class="card power-card" style="border-color:var(--coral-edge)">
+            <div class="card-h"><span>Электросеть · 46.1</span><em style="color:var(--coral)">ДТЭК</em></div>
+            <div class="pw-hero"><div class="pw-state" style="color:var(--coral)">Нет света</div><div class="pw-timer" style="color:#f5a396">до 24:00</div></div>
+            <div class="pw-sub">осталось 2 ч 46 мин по графику</div>
+            <div class="well timeline-well">
+              <div class="bar24">
+                <i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="now"></i><i class="off"></i><i class="off"></i>
+              </div>
+              <div class="bar-hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+            <div class="well pw-tabs"><div class="on">Сегодня</div><div>Завтра</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-badge" style="border-color:var(--coral-edge);background:var(--coral-well);color:#f5a396">ВАЖНО</div>
+        <div class="ticker-viewport">
+          <div class="ticker-track">
+            <span><span class="src-pill">КГВА</span>В Киеве объявлена воздушная тревога — направляйтесь в укрытие</span>
+            <i class="t-div"></i>
+            <span><span class="src-pill">ДТЭК</span>Очередь 46.1: плановое отключение электроэнергии до 24:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Шторка SYS -->
+      <div class="drawer-overlay">
+        <div class="drawer-sheet">
+          <div class="drawer-h">
+            <b>Системная консоль</b>
+            <span class="status-chip">v107 · Pistachio</span>
+          </div>
+
+          <div>
+            <div class="d-lbl">Режим работы устройства</div>
+            <div class="d-modes">
+              <div class="tkey active">DECK · ПК</div>
+              <div class="tkey">SOLO · Часы</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-lbl">Адрес локального хаба (LAN)</div>
+            <input class="well d-input" type="text" value="http://192.168.0.247:8787" readonly />
+            <div class="tkey tint" style="margin-top:8px;padding:10px;text-align:center;font-size:12.5px;font-weight:700">Сохранить подключение</div>
+          </div>
+
+          <div>
+            <div class="d-lbl">Телеметрия связи</div>
+            <div class="well" style="padding:12px 14px;font-size:12px;color:var(--dim);line-height:1.6">
+              <b style="color:var(--ink)">DESKTOP · соединение активно</b><br>
+              Канал /api/events · задержка &lt; 20 мс<br>
+              Telegram @qwiqlypcbot · защищён (1 ID)
+            </div>
+          </div>
+
+          <div style="margin-top:auto">
+            <div class="tkey" style="padding:11px;text-align:center;font-size:12.5px;font-weight:600">Инструкция: полный экран на iPad 2</div>
+          </div>
+        </div>
+      </div>
+
+    </div></div></div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  /* 1. Рисуем 28 ювелирных рисок вокруг шайбы громкости + интерактив */
+  var ticksGroup = document.getElementById('dialTicks');
+  var TOTAL_TICKS = 28;
+  function renderDial(vol) {
+    if (!ticksGroup) return;
+    ticksGroup.innerHTML = '';
+    var activeCount = Math.round((vol / 100) * TOTAL_TICKS);
+    for (var i = 0; i <= TOTAL_TICKS; i++) {
+      var deg = -135 + (i / TOTAL_TICKS) * 270;
+      var rad = (deg - 90) * Math.PI / 180;
+      var r1 = (i % 7 === 0) ? 80 : 81.5;
+      var r2 = 85.5;
+      var x1 = (98 + r1 * Math.cos(rad)).toFixed(1);
+      var y1 = (98 + r1 * Math.sin(rad)).toFixed(1);
+      var x2 = (98 + r2 * Math.cos(rad)).toFixed(1);
+      var y2 = (98 + r2 * Math.sin(rad)).toFixed(1);
+      var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      var lit = vol > 0 && i <= activeCount;
+      line.setAttribute('stroke', lit ? '#b8dc9f' : '#2a3029');
+      line.setAttribute('stroke-width', (i % 7 === 0) ? '2' : '1.3');
+      line.setAttribute('stroke-linecap', 'round');
+      ticksGroup.appendChild(line);
+    }
+    var arc = document.getElementById('dialArc');
+    var ptr = document.getElementById('dialPointer');
+    var txt = document.getElementById('dialValText');
+    var sub = document.getElementById('dialSubText');
+    var maxArc = 344;
+    var curArc = Math.max(0, Math.round((vol / 100) * maxArc));
+    if (arc) {
+      arc.setAttribute('stroke-dasharray', curArc + ' 459');
+      arc.setAttribute('stroke', vol === 0 ? '#e06d5a' : '#b8dc9f');
+    }
+    var pDeg = -135 + (vol / 100) * 270;
+    if (ptr) ptr.setAttribute('transform', 'rotate(' + pDeg + ' 98 98)');
+    if (txt) txt.textContent = String(vol);
+    if (sub) sub.textContent = vol === 0 ? 'звук выключен' : 'мастер-уровень';
+  }
+  renderDial(75);
+
+  var pillWrap = document.getElementById('volPills');
+  if (pillWrap) {
+    var vbtns = pillWrap.querySelectorAll('[data-v]');
+    for (var b = 0; b < vbtns.length; b++) {
+      (function (el) {
+        el.onclick = function () {
+          var v = parseInt(el.getAttribute('data-v'), 10) || 0;
+          renderDial(v);
+          for (var k = 0; k < vbtns.length; k++) {
+            var kv = parseInt(vbtns[k].getAttribute('data-v'), 10) || 0;
+            if (kv === 0) vbtns[k].className = (v === 0) ? 'tkey active' : 'tkey coral';
+            else vbtns[k].className = (kv === v) ? 'tkey tint' : 'tkey';
+          }
+        };
+      })(vbtns[b]);
+    }
+  }
+
+  /* 2. Интерактивная шкала FM-тюнера на экране SOLO */
+  var freqNames = document.getElementById('freqNames');
+  var needle = document.getElementById('freqNeedle');
+  var stTitle = document.getElementById('stTitle');
+  var stFreq = document.getElementById('stFreq');
+  var stIdx = 0;
+  function setStation(idx) {
+    if (!freqNames || !needle) return;
+    var items = freqNames.querySelectorAll('span');
+    if (!items.length) return;
+    stIdx = ((idx % items.length) + items.length) % items.length;
+    for (var i = 0; i < items.length; i++) {
+      items[i].className = (i === stIdx) ? 'on' : '';
+    }
+    var target = items[stIdx];
+    var parentRect = needle.parentNode.getBoundingClientRect();
+    var itemRect = target.getBoundingClientRect();
+    var scale = parentRect.width / needle.parentNode.offsetWidth || 1;
+    var center = (itemRect.left - parentRect.left + itemRect.width / 2) / scale;
+    needle.style.left = '0px';
+    needle.style.transform = 'translate3d(' + Math.round(center) + 'px, 0, 0)';
+    if (stTitle) stTitle.textContent = target.getAttribute('data-name');
+    if (stFreq) stFreq.textContent = 'STREAM · ' + target.getAttribute('data-f');
+  }
+  if (freqNames) {
+    var spans = freqNames.querySelectorAll('span');
+    for (var s = 0; s < spans.length; s++) {
+      (function (sp, idx) {
+        sp.onclick = function () { setStation(idx); };
+      })(spans[s], s);
+    }
+    document.getElementById('stPrev').onclick = function () { setStation(stIdx - 1); };
+    document.getElementById('stNext').onclick = function () { setStation(stIdx + 1); };
+  }
+
+  /* 3. Масштабирование 1024×768 под окно браузера */
+  function fit() {
+    var stages = document.querySelectorAll('.stage');
+    for (var i = 0; i < stages.length; i++) {
+      var st = stages[i];
+      if (!st.offsetParent) continue;
+      var bz = st.querySelector('.bezel');
+      var w = st.clientWidth - 36;
+      var k = Math.min(1, w / 1024);
+      bz.style.transform = 'scale(' + k + ')';
+      st.style.height = (768 * k + 36) + 'px';
+    }
+    setTimeout(function () { setStation(stIdx); }, 20);
+  }
+
+  var tabs = document.querySelectorAll('.tab-btn');
+  var blocks = document.querySelectorAll('.sec-block');
+  for (var t = 0; t < tabs.length; t++) {
+    (function (btn) {
+      btn.onclick = function () {
+        var target = btn.getAttribute('data-show');
+        for (var j = 0; j < tabs.length; j++) {
+          tabs[j].className = tabs[j] === btn ? 'tab-btn on' : 'tab-btn';
+        }
+        for (var k = 0; k < blocks.length; k++) {
+          var show = (target === 'all' || blocks[k].id === target);
+          blocks[k].className = show ? 'sec-block' : 'sec-block hidden';
+        }
+        fit();
+      };
+    })(tabs[t]);
+  }
+
+  var bzBtn = document.getElementById('bezelToggle');
+  var dark = false;
+  bzBtn.onclick = function () {
+    dark = !dark;
+    document.body.className = dark ? 'dark-bezel' : '';
+    bzBtn.textContent = dark ? 'Корпус iPad: Чёрный' : 'Корпус iPad: Белый';
+  };
+
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

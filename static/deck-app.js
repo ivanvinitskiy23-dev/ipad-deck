@@ -1,7 +1,21 @@
-/* Qwiqly Hardware Panel Deck app shell — ES5 (iPad 2 / iOS 9 Safari) */
+/* Qwiqly Deck — Pistachio Luxury Edition (v107) — Strict ES5 for iPad 2 (iOS 9 Safari) */
 (function () {
-  var APP_VER = 106;
+  var APP_VER = 107;
   var GC = window.GadgetCore;
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var ICON_PLAY = "M8 5v14l11-7z";
+  var ICON_PAUSE = "M7 5h4v14H7zM13 5h4v14h-4z";
+  var RADIO_FREQS = ["98.4 MHz", "100.2 MHz", "102.6 MHz", "104.8 MHz", "106.5 MHz", "107.9 MHz"];
+  var DEFAULT_APP_SUBS = {
+    telegram: "мессенджер",
+    discord: "войс-чат",
+    chrome: "браузер",
+    steam: "библиотека",
+    faceit: "платформа",
+    cs2: "быстрый старт",
+    pubg: "Battlegrounds"
+  };
 
   var lastVolume = 50;
   var isMuted = false;
@@ -22,8 +36,8 @@
 
   var hubHeld = readHubHold();
   if (hubHeld) hubQuietUntil = 8640000000000000;
-  var mode = hubHeld ? "solo" : ((GC && (GC.getHubBase() || GC.isLikelyHubOrigin())) ? "deck" : "solo"); // deck | solo
-  var modeLock = null; // null=auto, "deck"|"solo"=manual from MENU
+  var mode = hubHeld ? "solo" : ((GC && (GC.getHubBase() || GC.isLikelyHubOrigin())) ? "deck" : "solo");
+  var modeLock = null;
   var artRev = -1;
   var livingGen = 0;
   var alarmFiredKey = "";
@@ -34,11 +48,9 @@
   var radioAudio = null;
   var alarmAudio = null;
   var soloFace = (GC && GC.getSoloFace) ? GC.getSoloFace() : "radio";
-  var soloFaceBusy = false;
-  var soloFaceAnimTimer = null;
   var musicTvPlaying = false;
   var musicTvPlayGen = 0;
-  var tvSource = "music"; /* music | cs */
+  var tvSource = "music";
   var csNowLabel = "";
   var csNowLogin = "";
   var csNowId = "";
@@ -53,7 +65,7 @@
   var powerWarnTimer = null;
   var POWER_WARN_MS = 18000;
   var lastPower = null;
-  var powerFace = 0;
+  var powerDayTab = "today"; /* today | tomorrow */
 
   var toastEl = document.getElementById("toast");
   var metaEl = document.getElementById("meta");
@@ -71,7 +83,6 @@
   }
 
   function hubPath(path) {
-    /* Only /api/* goes to LAN hub. Static files stay same-origin (Pages/LAN). */
     if (path.indexOf("/api/") === 0 || path.indexOf("api/") === 0) {
       return GC ? GC.apiUrl(path.charAt(0) === "/" ? path : "/" + path) : path;
     }
@@ -91,48 +102,133 @@
     toastTimer = setTimeout(function () {
       toastEl.className = "";
       toastEl.textContent = "";
-    }, 2200);
+    }, 2100);
   }
 
   function fmtKbps(v) {
-    if (v >= 1024) return (v / 1024).toFixed(1) + " Mb";
-    return Math.round(v) + " Kb";
+    if (v >= 1024) return (v / 1024).toFixed(1) + " MB/s";
+    return Math.round(v) + " KB/s";
   }
 
-  function syncNetLine(st) {
-    var el = document.getElementById("hubNet");
-    if (!el || !st) return;
-    var n = st.net;
-    if (!n) { el.textContent = ""; return; }
-    var s = "\u2193" + fmtKbps(n.down_kbps || 0) + " \u2191" + fmtKbps(n.up_kbps || 0);
-    var disks = st.disks || [];
-    for (var i = 0; i < disks.length; i++) {
-      s += " · " + disks[i].drive + " " + disks[i].free_gb + "G";
+  function buildSparkPoints(arr, minV, maxV) {
+    if (!arr || !arr.length) return "0,9 36,9";
+    var n = arr.length;
+    if (n === 1) return "0,7 36,7";
+    var pts = [];
+    var span = (maxV - minV) || 1;
+    for (var i = 0; i < n; i++) {
+      var x = ((i / (n - 1)) * 36).toFixed(1);
+      var norm = (Number(arr[i]) - minV) / span;
+      if (norm < 0) norm = 0;
+      if (norm > 1) norm = 1;
+      var y = (10.5 - norm * 9.0).toFixed(1);
+      pts.push(x + "," + y);
     }
-    el.textContent = s;
+    return pts.join(" ");
   }
 
-  function setHubStats(text, flags) {
-    if (!hubStatsEl) return;
-    var t = String(text || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-    hubStatsEl.textContent = t || "—";
-    var cls = "hub-stats";
-    if (flags && flags.hot) cls += " hot";
-    else if (flags && flags.warn) cls += " warn";
-    hubStatsEl.className = cls;
+  function syncVitalsUI(st) {
+    if (!st) return;
+    var hw = st.hw || {};
+    var cpuEl = document.getElementById("vCpuVal");
+    var gpuEl = document.getElementById("vGpuVal");
+    var ramEl = document.getElementById("vRamVal");
+    var netEl = document.getElementById("vNetVal");
+    var diskLbl = document.getElementById("vDiskLbl");
+    var diskVal = document.getElementById("vDiskVal");
+    var cpuPill = document.getElementById("vCpuPill");
+    var gpuPill = document.getElementById("vGpuPill");
+
+    if (cpuEl) {
+      if (hw.cpu_temp_c != null) cpuEl.textContent = Math.round(hw.cpu_temp_c) + "°";
+      else if (hw.cpu_load != null) cpuEl.textContent = Math.round(hw.cpu_load) + "%";
+      else cpuEl.textContent = "—";
+    }
+    if (gpuEl) {
+      if (hw.gpu_temp_c != null) gpuEl.textContent = Math.round(hw.gpu_temp_c) + "°";
+      else if (hw.gpu_load != null) gpuEl.textContent = Math.round(hw.gpu_load) + "%";
+      else gpuEl.textContent = "—";
+    }
+    if (ramEl) {
+      ramEl.textContent = hw.ram_pct != null ? (Math.round(hw.ram_pct) + "%") : "—";
+    }
+    if (cpuPill) {
+      var cHot = hw.cpu_temp_c != null && hw.cpu_temp_c >= 85;
+      var cWarn = hw.cpu_temp_c != null && hw.cpu_temp_c >= 75;
+      cpuPill.className = "v-pill" + (cHot ? " hot" : (cWarn ? " warn" : ""));
+    }
+    if (gpuPill) {
+      var gHot = hw.gpu_temp_c != null && hw.gpu_temp_c >= 83;
+      var gWarn = hw.gpu_temp_c != null && hw.gpu_temp_c >= 74;
+      gpuPill.className = "v-pill" + (gHot ? " hot" : (gWarn ? " warn" : ""));
+    }
+
+    var cpuSp = document.getElementById("vCpuSpark");
+    var gpuSp = document.getElementById("vGpuSpark");
+    if (cpuSp && hw.cpu_hist && hw.cpu_hist.length) {
+      var cMax = hw.cpu_temp_c != null ? 90 : 100;
+      var cMin = hw.cpu_temp_c != null ? 30 : 0;
+      cpuSp.setAttribute("points", buildSparkPoints(hw.cpu_hist, cMin, cMax));
+    }
+    if (gpuSp && hw.gpu_hist && hw.gpu_hist.length) {
+      gpuSp.setAttribute("points", buildSparkPoints(hw.gpu_hist, 28, 88));
+    }
+
+    if (netEl) {
+      var n = st.net || {};
+      netEl.textContent = "\u2193 " + fmtKbps(n.down_kbps || 0);
+    }
+    if (diskVal) {
+      var disks = st.disks || [];
+      if (disks.length) {
+        if (diskLbl) diskLbl.textContent = disks[0].drive || "C:";
+        diskVal.textContent = disks[0].free_gb + " GB";
+      } else if (st.disk_free_gb != null) {
+        if (diskLbl) diskLbl.textContent = "C:";
+        diskVal.textContent = st.disk_free_gb + " GB";
+      }
+    }
+
+    var tgBadge = document.getElementById("tgBadge");
+    if (tgBadge) {
+      var tgOn = st.tg_bot !== false;
+      tgBadge.className = "status-chip deck-only" + (tgOn ? "" : " off");
+    }
+  }
+
+  function syncRunningAppsUI(list) {
+    var map = {};
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) map[arr[i]] = true;
+    var pads = document.querySelectorAll(".app-key[data-app-key]");
+    var activeCount = 0;
+    var seen = {};
+    for (var j = 0; j < pads.length; j++) {
+      var pad = pads[j];
+      var key = pad.getAttribute("data-app-key") || "";
+      var isHero = pad.className.indexOf("hero") >= 0;
+      var on = !!map[key];
+      if (on && !seen[key]) { seen[key] = true; activeCount++; }
+      var cls = "tkey pad app-key" + (isHero ? " hero" : "") + (on ? " running" : "");
+      pad.className = cls;
+      var stEl = pad.querySelector(".app-st");
+      if (stEl && !isHero) {
+        stEl.textContent = on ? "открыто" : (DEFAULT_APP_SUBS[key] || "");
+      }
+    }
+    var cntEl = document.getElementById("runningCount");
+    if (cntEl) {
+      if (activeCount === 0) cntEl.textContent = "готово к запуску";
+      else if (activeCount === 1) cntEl.textContent = "1 процесс активен";
+      else if (activeCount < 5) cntEl.textContent = activeCount + " процесса активно";
+      else cntEl.textContent = activeCount + " процессов активно";
+    }
   }
 
   function setMeta(html) {
     if (metaEl) metaEl.innerHTML = html || "";
-    /* Offline / mode lines also land in titlebar until HW stats arrive */
     if (hubStatsEl && html) {
-      var t = String(html || "")
-        .replace(/<br\s*\/?>/gi, " · ")
-        .replace(/<\/?b>/gi, "")
-        .replace(/<[^>]+>/g, "")
-        .replace(/\s+/g, " ")
-        .replace(/^\s+|\s+$/g, "");
-      setHubStats(t, null);
+      hubStatsEl.textContent = String(html || "").replace(/<[^>]+>/g, " ");
     }
   }
 
@@ -150,57 +246,25 @@
 
     var fsBtn = document.getElementById("fsBtn");
     if (fsBtn) {
-      fsBtn.textContent = isStandalone() ? "Full ✓" : "Fullscreen tip";
+      fsBtn.textContent = isStandalone() ? "Полный экран активен ✓" : "Полный экран на iPad";
     }
     if (modeBadge) {
-      modeBadge.textContent = mode === "solo" ? "STANDALONE" : "DECK";
-      if (modeLock) modeBadge.textContent += " · LOCK";
+      modeBadge.textContent = (mode === "solo" ? "SOLO" : "DECK") + (modeLock ? " · LOCK" : "");
     }
+    var subBrand = document.getElementById("soloBrandSub");
+    if (subBrand) subBrand.textContent = soloFace === "tv" ? "TV" : "Solo";
+
     var modePills = document.querySelectorAll(".mode-pill");
     for (var mi = 0; mi < modePills.length; mi++) {
       var mp = modePills[mi];
-      mp.className = mp.getAttribute("data-mode") === mode ? "mode-pill on" : "mode-pill";
+      var isOn = mp.getAttribute("data-mode") === mode;
+      mp.className = "tkey mode-pill" + (isOn ? " active" : "");
     }
-  }
-
-  var deckPage = 0;
-  try { deckPage = parseInt(localStorage.getItem("deck.page") || "0", 10) || 0; } catch (ePg) {}
-  var DECK_DOCK = [
-    { label: "AUDIO" },
-    { label: "LAUNCH" },
-    { label: "OPS" }
-  ];
-
-  function syncDeckPage() {
-    var pages = document.querySelectorAll(".deck-page");
-    var dots = document.getElementById("deckDots");
-    var max = pages.length;
-    if (!max) return;
-    if (deckPage < 0) deckPage = max - 1;
-    if (deckPage >= max) deckPage = 0;
-    for (var i = 0; i < pages.length; i++) {
-      pages[i].className = "deck-page" + (i === deckPage ? " on" : "");
-    }
-    if (dots) {
-      var html = '<div class="deck-dock-inner"><span class="deck-dock-pill" aria-hidden="true"></span>';
-      for (var d = 0; d < max; d++) {
-        var meta = DECK_DOCK[d] || { label: "PAGE " + (d + 1) };
-        html += '<button type="button" class="deck-dot' + (d === deckPage ? " on" : "") +
-          '" data-pg="' + d + '" aria-label="' + meta.label + '">' + meta.label + "</button>";
-      }
-      html += "</div>";
-      dots.innerHTML = html;
-      dots.setAttribute("data-active", String(deckPage));
-      dots.setAttribute("data-count", String(max));
-    }
-    try { localStorage.setItem("deck.page", String(deckPage)); } catch (e) {}
   }
 
   function setMode(next, opts) {
     opts = opts || {};
-    if (opts.auto && modeLock === "solo" && next === "deck") {
-      return;
-    }
+    if (opts.auto && modeLock === "solo" && next === "deck") return;
     if (next === mode) {
       syncBodyClass();
       return;
@@ -208,32 +272,26 @@
     mode = next;
     syncBodyClass();
     if (mode === "solo") {
-      var hn = document.getElementById("hubNet");
-      if (hn) hn.textContent = "";
       syncSoloFaceUI();
-      syncActiveNowPlaying();
-      if (hubHeld || hubIsQuiet()) {
-        setMeta("<b>standalone</b><br>к ПК не подключаюсь");
-      } else {
-        setMeta("<b>standalone</b><br>ожидание хаба");
-      }
+      setMeta("<b>SOLO · автономно</b><br>ожидание включения ПК");
+      setTimeout(positionFreqNeedle, 40);
     } else {
       try { if (radioPlaying) stopRadio({ quiet: true }); } catch (eStop) {}
       try { if (musicTvPlaying) stopMusicTv({ quiet: true }); } catch (eTv) {}
-      toast("deck online");
-      syncDeckPage();
+      toast("ПК подключён");
     }
   }
 
+  /* ── Drawer & Fullscreen Tip ─────────────────────────────────── */
   var drawerArm = 0;
   function openDrawer() {
-    drawerArm = (new Date()).getTime() + 500;
+    drawerArm = (new Date()).getTime() + 450;
     if (drawerEl) drawerEl.className = "on";
     syncBodyClass();
     var hubInput = document.getElementById("hubInput");
     if (hubInput) hubInput.value = GC ? (GC.getHubBase() || location.origin) : location.origin;
     var bm = document.getElementById("buildMeta");
-    if (bm) bm.textContent = "build v" + APP_VER + " · hardware panel";
+    if (bm) bm.textContent = "build v" + APP_VER + " · pistachio luxury";
   }
 
   function closeDrawer() {
@@ -263,7 +321,7 @@
     var el = document.documentElement;
     var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
     if (req) {
-      try { req.call(el); toast("fullscreen"); return; } catch (e) {}
+      try { req.call(el); toast("полный экран"); return; } catch (e) {}
     }
     if (isStandalone()) { toast("уже полный экран"); return; }
     var tipUrl = document.getElementById("tipUrl");
@@ -295,10 +353,10 @@
       var inp = document.getElementById("hubInput");
       var v = inp ? inp.value.replace(/^\s+|\s+$/g, "") : "";
       if (GC) GC.setHubBase(v);
-      toast("hub saved");
+      toast("адрес сохранён");
       failCount = 0;
       if (GC && GC.isMixedContentHub()) {
-        setMeta("<b>hub saved</b><br>для DECK нажми DECK → откроется LAN");
+        setMeta("<b>адрес сохранён</b><br>нажми DECK · ПК для перехода в LAN");
         return;
       }
       heartbeat();
@@ -309,8 +367,8 @@
   function goToHubDeck() {
     var base = GC ? GC.getHubBase() : "";
     if (!base) {
-      toast("укажи hub URL");
-      setMeta("<b>нет hub URL</b><br>SYS → Save Hub URL");
+      toast("укажи адрес хаба");
+      setMeta("<b>нет адреса хаба</b><br>SYS → Сохранить подключение");
       return false;
     }
     var url = base + "/?v=" + APP_VER;
@@ -323,8 +381,8 @@
     modeLock = next;
     failCount = 0;
     hubDownNoted = false;
+    var pcSt = document.getElementById("soloPcState");
     if (next === "deck") {
-      /* HTTPS Pages cannot XHR to HTTP LAN hub (mixed content) — jump to hub UI */
       if (GC && GC.isMixedContentHub()) {
         goToHubDeck();
         return;
@@ -333,7 +391,7 @@
       hubQuietUntil = 0;
       hubHeld = false;
       setMode("deck");
-      toast("DECK");
+      closeDrawer();
       heartbeat();
       refreshStatus();
     } else {
@@ -342,8 +400,10 @@
       hubHeld = true;
       stopEventLoop();
       setMode("solo");
-      toast("STANDALONE");
-      setMeta("<b>standalone</b><br>к ПК не подключаюсь");
+      closeDrawer();
+      toast("SOLO · автономно");
+      if (pcSt) pcSt.innerHTML = "<span>автономный режим</span>";
+      setMeta("<b>SOLO · автономно</b><br>подключение к ПК отключено вручную");
     }
   }
 
@@ -362,38 +422,36 @@
     };
   }
 
-  /* Swipe from left edge on header → drawer */
-  var touchX0 = 0, touchY0 = 0, tracking = false;
-  var headerEl = document.getElementById("header");
-  if (headerEl) {
-    headerEl.addEventListener("touchstart", function (e) {
-      if (!e.touches || !e.touches.length) return;
-      touchX0 = e.touches[0].pageX;
-      touchY0 = e.touches[0].pageY;
-      tracking = true;
-    }, false);
-    headerEl.addEventListener("touchend", function (e) {
-      if (!tracking) return;
-      tracking = false;
-      if (!e.changedTouches || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].pageX - touchX0;
-      var dy = e.changedTouches[0].pageY - touchY0;
-      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy)) return;
-      if (dx > 0) openDrawer();
-      if (dx < 0) closeDrawer();
-    }, false);
-  }
-
-  /* Static level meter — no interval (old iPad cannot afford 16 style writes @140ms) */
+  /* ── Segmented Equalizer Bars (Now Playing + Radio) ──────────── */
   var nowPlaying = false;
   var nowBars = document.getElementById("nowBars");
+  var barNodes = [];
   if (nowBars) {
-    nowBars.innerHTML = "";
-    for (var bi = 0; bi < 8; bi++) {
+    for (var bi = 0; bi < 16; bi++) {
       var sp = document.createElement("span");
-      sp.style.height = (3 + (bi % 4) * 2) + "px";
       nowBars.appendChild(sp);
+      barNodes.push(sp);
     }
+  }
+  var radioEqWrap = document.getElementById("radioEqBars");
+  var radioEqNodes = radioEqWrap ? radioEqWrap.getElementsByTagName("span") : [];
+
+  setInterval(function () {
+    for (var i = 0; i < barNodes.length; i++) {
+      var h = nowPlaying ? (2 + Math.floor(Math.random() * 7)) : 2;
+      barNodes[i].style.height = h + "px";
+    }
+    for (var r = 0; r < radioEqNodes.length; r++) {
+      var rh = radioPlaying ? (4 + Math.floor(Math.random() * 18)) : (3 + (r % 2) * 2);
+      radioEqNodes[r].style.height = rh + "px";
+    }
+  }, 150);
+
+  function setSvgPath(svgId, dPath) {
+    var svg = document.getElementById(svgId);
+    if (!svg) return;
+    var p = svg.getElementsByTagName("path")[0];
+    if (p) p.setAttribute("d", dPath);
   }
 
   function updateNowPlaying(np) {
@@ -403,16 +461,18 @@
     nowPlaying = !!np.playing && !!title;
     var nt = document.getElementById("nowTitle");
     var na = document.getElementById("nowArtist");
-    if (nt) nt.textContent = title || "-- NO SIGNAL --";
-    if (na) na.textContent = artist || "";
+    if (nt) nt.textContent = title || "Нет сигнала";
+    if (na) na.textContent = artist || (title ? "Воспроизведение" : "Ожидание медиа с ПК");
+    setSvgPath("deckPlayIcon", nowPlaying ? ICON_PAUSE : ICON_PLAY);
+
     var label = np.app_label || np.app || "";
     if (nowApp) {
       if (label) {
         nowApp.textContent = label;
-        nowApp.className = "media-app on";
+        nowApp.className = "src-tag media-app on";
       } else {
         nowApp.textContent = "";
-        nowApp.className = "media-app";
+        nowApp.className = "src-tag media-app";
       }
     }
     if (nowArt) {
@@ -428,11 +488,6 @@
         nowArt.className = "now-art";
       }
     }
-    if (musicTvPlaying || (soloFace === "tv" && mode === "solo")) {
-      try { syncMusicTvNowPlaying(); } catch (eT) {}
-    } else if (radioPlaying) {
-      try { syncRadioNowPlaying(); } catch (eR) {}
-    }
   }
 
   function syncAudioUI(audio) {
@@ -443,20 +498,140 @@
     var spBtn = document.getElementById("sceneSp");
     var hpSub = document.getElementById("sceneHpSub");
     var spSub = document.getElementById("sceneSpSub");
-    if (hpSub) hpSub.textContent = hp.available ? (hp.name || "Headphones") : "—";
-    if (spSub) spSub.textContent = bt.available ? (bt.name || "Bluetooth") : "offline";
+    if (hpSub) hpSub.textContent = hp.available ? (hp.name || "Наушники") : "недоступно";
+    if (spSub) spSub.textContent = bt.available ? (bt.name || "Bluetooth") : "не подключён";
     var kind = audio.default_kind || "";
     if (kind === "speakers") kind = "bluetooth";
     if (hpBtn) {
-      hpBtn.className = "scene-btn" + (hp.available ? "" : " off") +
-        (kind === "headphones" ? " on" : "");
+      hpBtn.className = "tkey out-btn scene-btn" + (hp.available ? "" : " off") +
+        (kind === "headphones" ? " tint" : "");
     }
     if (spBtn) {
-      spBtn.className = "scene-btn" + (bt.available ? "" : " off") +
-        (kind === "bluetooth" ? " on" : "");
+      spBtn.className = "tkey out-btn scene-btn" + (bt.available ? "" : " off") +
+        (kind === "bluetooth" ? " tint" : "");
     }
   }
 
+  /* ── Precision SVG Rotary Volume Dial ────────────────────────── */
+  var TOTAL_DIAL_TICKS = 28;
+  var dialTickNodes = [];
+  (function initDialTicks() {
+    var g = document.getElementById("dialTicks");
+    if (!g) return;
+    for (var i = 0; i <= TOTAL_DIAL_TICKS; i++) {
+      var deg = -135 + (i / TOTAL_DIAL_TICKS) * 270;
+      var rad = (deg - 90) * Math.PI / 180;
+      var r1 = (i % 7 === 0) ? 80 : 81.5;
+      var r2 = 85.5;
+      var line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", (98 + r1 * Math.cos(rad)).toFixed(1));
+      line.setAttribute("y1", (98 + r1 * Math.sin(rad)).toFixed(1));
+      line.setAttribute("x2", (98 + r2 * Math.cos(rad)).toFixed(1));
+      line.setAttribute("y2", (98 + r2 * Math.sin(rad)).toFixed(1));
+      line.setAttribute("stroke", "#2a3029");
+      line.setAttribute("stroke-width", (i % 7 === 0) ? "2" : "1.3");
+      line.setAttribute("stroke-linecap", "round");
+      g.appendChild(line);
+      dialTickNodes.push(line);
+    }
+  })();
+
+  function renderDialVisual(v, muted) {
+    var eff = muted ? 0 : v;
+    var activeTicks = Math.round((eff / 100) * TOTAL_DIAL_TICKS);
+    for (var i = 0; i < dialTickNodes.length; i++) {
+      var lit = !muted && eff > 0 && i <= activeTicks;
+      dialTickNodes[i].setAttribute("stroke", lit ? "#b8dc9f" : "#2a3029");
+    }
+    var arc = document.getElementById("dialArc");
+    var ptr = document.getElementById("dialPointer");
+    var dot = document.getElementById("dialPointerDot");
+    var valEl = document.getElementById("volValue");
+    var subEl = document.getElementById("volSubText");
+    var curArc = Math.max(0, Math.round((eff / 100) * 344));
+    if (arc) {
+      arc.setAttribute("stroke-dasharray", curArc + " 459");
+      arc.setAttribute("stroke", muted ? "#e06d5a" : "#b8dc9f");
+    }
+    var deg = -135 + (eff / 100) * 270;
+    if (ptr) ptr.setAttribute("transform", "rotate(" + deg.toFixed(1) + " 98 98)");
+    if (dot) dot.setAttribute("fill", muted ? "#e06d5a" : "#b8dc9f");
+    if (valEl) valEl.textContent = String(v);
+    if (subEl) subEl.textContent = muted ? "звук выключен" : "мастер-уровень";
+  }
+
+  /* Touch/Drag directly on Rotary Dial */
+  (function bindDialTouch() {
+    var dialEl = document.getElementById("volDialTouch");
+    if (!dialEl) return;
+    var dragging = false;
+    var pendingVol = 50;
+
+    function angleToVol(clientX, clientY) {
+      var rect = dialEl.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var dx = clientX - cx;
+      var dy = clientY - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 18) return null;
+      var deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      if (deg > 180) deg -= 360;
+      if (deg < -150 || deg > 150) {
+        deg = deg < 0 ? -135 : 135;
+      }
+      if (deg < -135) deg = -135;
+      if (deg > 135) deg = 135;
+      return Math.max(0, Math.min(100, Math.round(((deg + 135) / 270) * 100)));
+    }
+
+    function onMovePoint(x, y) {
+      var v = angleToVol(x, y);
+      if (v === null) return;
+      pendingVol = v;
+      renderDialVisual(v, v === 0);
+    }
+
+    dialEl.addEventListener("touchstart", function (e) {
+      if (mode !== "deck" || !e.touches || !e.touches[0]) return;
+      if (e.preventDefault) e.preventDefault();
+      dragging = true;
+      pendingVol = lastVolume;
+      onMovePoint(e.touches[0].clientX, e.touches[0].clientY);
+    }, false);
+
+    dialEl.addEventListener("touchmove", function (e) {
+      if (!dragging || !e.touches || !e.touches[0]) return;
+      if (e.preventDefault) e.preventDefault();
+      onMovePoint(e.touches[0].clientX, e.touches[0].clientY);
+    }, false);
+
+    dialEl.addEventListener("touchend", function () {
+      if (!dragging) return;
+      dragging = false;
+      sendVolume(pendingVol);
+    }, false);
+
+    dialEl.addEventListener("mousedown", function (e) {
+      if (mode !== "deck") return;
+      dragging = true;
+      pendingVol = lastVolume;
+      onMovePoint(e.clientX, e.clientY);
+    }, false);
+
+    window.addEventListener("mousemove", function (e) {
+      if (!dragging) return;
+      onMovePoint(e.clientX, e.clientY);
+    }, false);
+
+    window.addEventListener("mouseup", function () {
+      if (!dragging) return;
+      dragging = false;
+      sendVolume(pendingVol);
+    }, false);
+  })();
+
+  /* ── Full-Width News Ticker ──────────────────────────────────── */
   var tickerSig = "";
   var tickerOffset = 0;
   var tickerHalf = 0;
@@ -470,11 +645,21 @@
       .replace(/"/g, "&quot;");
   }
 
-  /*
-   * Scroll via style.left (NOT transform). On iOS 9 Safari, transform layers
-   * ignore ancestor overflow:hidden and paint over the solo panel.
-   * Slow cadence keeps A5 calm.
-   */
+  function formatNewsItem(rawText, kind) {
+    var s = String(rawText || "");
+    if (!s) return "";
+    if (kind === "weather") {
+      return '<span class="wx">' + escHtml(s) + "</span>";
+    }
+    var colon = s.indexOf(":");
+    if (colon > 0 && colon <= 10) {
+      var src = escHtml(s.substring(0, colon));
+      var rest = escHtml(s.substring(colon + 1).replace(/^\s+/, ""));
+      return '<span><b class="src-pill">' + src + "</b>" + rest + "</span>";
+    }
+    return "<span>" + escHtml(s) + "</span>";
+  }
+
   function tickScroll() {
     var track = document.getElementById("tickerTrack");
     if (!track) return;
@@ -484,27 +669,23 @@
     }
     tickerOffset -= 1;
     if (-tickerOffset >= tickerHalf) tickerOffset = 0;
-    track.style.left = tickerOffset + "px";
+    var shift = "translate3d(" + tickerOffset + "px, 0, 0)";
+    track.style.webkitTransform = shift;
+    track.style.transform = shift;
   }
 
   function startTickerScroll() {
     if (tickerTimer) return;
-    tickerTimer = setInterval(tickScroll, 60);
+    tickerTimer = setInterval(tickScroll, 30);
   }
 
   function renderTicker(ticker) {
     if (!ticker || !ticker.items || !ticker.items.length) return;
     var parts = [];
-    var maxItems = 8;
-    for (var i = 0; i < ticker.items.length && parts.length < maxItems; i++) {
+    for (var i = 0; i < ticker.items.length; i++) {
       var it = ticker.items[i];
-      var t = escHtml(it.text || "");
-      if (!t) continue;
-      if (it.kind === "weather") {
-        parts.push('<span class="wx">' + t + "</span>");
-      } else {
-        parts.push("<span>" + t + "</span>");
-      }
+      var htmlItem = formatNewsItem(it.text || "", it.kind);
+      if (htmlItem) parts.push(htmlItem);
     }
     if (!parts.length) return;
     var sig = parts.join("|");
@@ -517,85 +698,61 @@
     var doubled = html + '<span class="sep"> · </span>' + html;
     var track = document.getElementById("tickerTrack");
     if (!track) return;
-    track.className = "ticker-track";
     track.innerHTML = doubled;
     tickerOffset = 0;
     tickerHalf = 0;
-    track.style.left = "0px";
-    track.style.webkitTransform = "none";
-    track.style.transform = "none";
+    track.style.webkitTransform = "translate3d(0, 0, 0)";
+    track.style.transform = "translate3d(0, 0, 0)";
     setTimeout(function () {
       tickerHalf = Math.floor(track.offsetWidth / 2);
       startTickerScroll();
-    }, 80);
+    }, 60);
   }
 
+  /* ── Living City Stack: Weather, Air Alert, Power 46.1 ───────── */
   function renderLiving(living) {
     if (!living) return;
     var w = living.weather;
     var a = living.alert;
+    var tEl = document.getElementById("lvWeatherTemp");
     var wEl = document.getElementById("lvWeatherVal");
+    var wSub = document.getElementById("lvWeatherSub");
     var aEl = document.getElementById("lvAlert");
     var aVal = document.getElementById("lvAlertVal");
+    var aBadge = document.getElementById("lvAlertBadge");
     var aSub = document.getElementById("lvAlertSub");
-    if (wEl) {
-      if (w && w.temp_c != null) {
-        wEl.textContent = w.temp_c + "° · " + (w.label || "");
-      } else if (w && w.text) {
-        wEl.textContent = w.text;
-      } else {
-        wEl.textContent = "нет данных";
+
+    if (w && w.temp_c != null) {
+      if (tEl) tEl.textContent = String(Math.round(Number(w.temp_c)));
+      if (wEl) {
+        var lbl = String(w.label || "Киев");
+        wEl.textContent = lbl.charAt(0).toUpperCase() + lbl.substring(1);
       }
+      if (wSub) wSub.textContent = w.wind_kmh != null ? ("ветер " + Math.round(w.wind_kmh / 3.6) + " м/с") : "Киев";
+    } else if (w && w.text) {
+      if (tEl) tEl.textContent = "—";
+      if (wEl) wEl.textContent = w.text;
     }
+
     if (aEl && aVal) {
       if (a && a.ok) {
-        aVal.textContent = a.label || "…";
-        if (aSub) aSub.textContent = a.place || "Kyiv";
-        aEl.className = a.alert ? "lv-alert on" : "lv-alert";
+        var isAlert = !!a.alert;
+        aVal.textContent = isAlert ? "ТРЕВОГА" : "Отбой";
+        if (aBadge) aBadge.textContent = isAlert ? "● активна" : "спокойно";
+        if (aSub) aSub.textContent = isAlert ? ((a.place || "Киев") + " · в укрытие") : ((a.place || "Киев") + " · без угроз");
+        aEl.className = isAlert ? "card alert-card on" : "card alert-card";
       } else {
-        aVal.textContent = (a && a.label) ? a.label : "НЕТ ДАННЫХ";
-        if (aSub) aSub.textContent = (a && a.place) ? a.place : "Kyiv";
-        aEl.className = "lv-alert";
+        aVal.textContent = "Нет данных";
+        if (aBadge) aBadge.textContent = "офлайн";
+        aEl.className = "card alert-card";
       }
     }
   }
 
   function compactSlotLabel(label) {
     var s = String(label || "");
-    s = s.replace(/[–—]/g, "-");
-    s = s.replace(/\b0(\d:)/g, "$1");
+    s = s.replace(/[–—-]/g, " – ").replace(/\s+/g, " ");
     return s;
-  }
-
-  function daySourceMark(day) {
-    if (!day) return "";
-    if (day.source === "DTEK") return "DTEK";
-    if (day.probable) return "ймовірний";
-    if (day.cached) return "кеш";
-    return "Yasno";
-  }
-
-  function fillPowerSlots(el, day) {
-    if (!el) return;
-    el.innerHTML = "";
-    var labels = (day && day.labels) ? day.labels : [];
-    var i, row, text;
-    if (labels.length) {
-      for (i = 0; i < labels.length && i < 3; i++) {
-        row = document.createElement("span");
-        row.className = "pw-slot";
-        row.textContent = compactSlotLabel(labels[i]);
-        el.appendChild(row);
-      }
-      return;
-    }
-    row = document.createElement("span");
-    row.className = "pw-slot empty";
-    if (day && day.text === "без відключень") text = "без відключень";
-    else if (day && day.emergency) text = "немає слотів";
-    else text = (day && day.text) ? day.text : "ще немає";
-    row.textContent = text;
-    el.appendChild(row);
   }
 
   function parsePowerLabelRange(label) {
@@ -608,23 +765,49 @@
     return [a, b];
   }
 
-  function renderPowerAsciiBar(el, day, isToday) {
+  function formatDurationHours(mins) {
+    var hrs = mins / 60;
+    var rounded = Math.round(hrs * 10) / 10;
+    if (rounded === 1) return "1 час";
+    if (rounded > 1 && rounded < 5 && Math.floor(rounded) === rounded) return rounded + " часа";
+    return rounded + " ч";
+  }
+
+  function parseHHMMToMins(hhmm) {
+    var m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return -1;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function calcCountdownChip(p) {
+    if (!p || !p.ok) return "—";
+    var now = new Date();
+    var nowM = now.getHours() * 60 + now.getMinutes();
+    var target = p.offNow ? (p.nextOn || p.restore || "") : (p.nextOff || "");
+    var tMins = parseHHMMToMins(target);
+    if (tMins >= 0) {
+      var diff = tMins - nowM;
+      if (diff < 0) diff += 24 * 60;
+      return "−" + pad2(Math.floor(diff / 60)) + ":" + pad2(diff % 60);
+    }
+    if (p.emergency) return "экстр.";
+    return p.group || "46.1";
+  }
+
+  function renderPowerTimeline(el, day, isToday) {
     if (!el) return;
     el.innerHTML = "";
     var ranges = [];
     var labels = (day && day.labels) ? day.labels : [];
-    var i, r, h, start, end, offMins, overlap, cls, span, sep;
+    var i, r, h, start, end, offMins, overlap, cls, span;
     for (i = 0; i < labels.length; i++) {
       r = parsePowerLabelRange(labels[i]);
       if (r) ranges.push(r);
     }
     var nowH = (new Date()).getHours();
     for (h = 0; h < 24; h++) {
-      if (h > 0 && (h % 6) === 0) {
-        sep = document.createElement("span");
-        sep.className = "pw-gap";
-        el.appendChild(sep);
-      }
       start = h * 60;
       end = start + 60;
       offMins = 0;
@@ -635,29 +818,67 @@
       if (offMins >= 45) cls = "pw-seg h-off";
       else if (offMins >= 15) cls = "pw-seg h-half";
       else cls = "pw-seg h-on";
+      if (isToday && h === nowH) cls += " h-now";
       span = document.createElement("span");
       span.className = cls;
-      if (isToday && h === nowH) span.className = cls + " h-now";
       el.appendChild(span);
     }
   }
 
-  function powerStatusSub(p) {
-    if (!p) return "Kyiv · POWER";
-    var today = p.todaySched;
-    if (today && today.labels && today.labels.length) {
-      return "далі " + compactSlotLabel(today.labels[0]) + (p.group ? (" · " + p.group) : "");
+  function fillPowerSlots(el, day) {
+    if (!el) return;
+    el.innerHTML = "";
+    var labels = (day && day.labels) ? day.labels : [];
+    if (labels.length) {
+      for (var i = 0; i < labels.length && i < 3; i++) {
+        var row = document.createElement("div");
+        row.className = "pw-slot-row";
+        var b = document.createElement("b");
+        b.textContent = compactSlotLabel(labels[i]);
+        var sp = document.createElement("span");
+        var rng = parsePowerLabelRange(labels[i]);
+        sp.textContent = rng ? formatDurationHours(rng[1] - rng[0]) : "слот";
+        row.appendChild(b);
+        row.appendChild(sp);
+        el.appendChild(row);
+      }
+      return;
     }
-    return p.sub || ("група " + (p.group || "46.1"));
+    var emp = document.createElement("div");
+    emp.className = "pw-slot-empty";
+    if (day && day.text === "без відключень") emp.textContent = "Без отключений по графику";
+    else if (day && day.emergency) emp.textContent = "Экстренные · графики не действуют";
+    else emp.textContent = "График ещё не опубликован";
+    el.appendChild(emp);
+  }
+
+  function friendlyPowerState(p) {
+    if (!p || !p.ok) return "Нет данных";
+    if (p.level === "emergency") return "Экстренные";
+    if (p.level === "off") return "Нет света";
+    if (p.level === "soon") return "Скоро выкл";
+    return "Свет есть";
+  }
+
+  function friendlyPowerSub(p, activeDay, isToday) {
+    if (!p || !p.ok) return "ожидание данных Yasno / ДТЭК";
+    if (!isToday) {
+      var cnt = (activeDay && activeDay.labels) ? activeDay.labels.length : 0;
+      return cnt ? ("завтра слотов отключения: " + cnt) : "прогноз на завтра";
+    }
+    if (p.offNow) {
+      var until = p.nextOn || p.restore || "";
+      return until ? ("включение ориентировочно в " + until) : "отключение по графику";
+    }
+    if (p.nextOff) return "следующее отключение в " + p.nextOff;
+    return "сегодня без плановых отключений";
   }
 
   function setPowerCardClass(p) {
     var el = document.getElementById("lvPower");
     if (!el) return;
     var level = (p && p.level) ? p.level : "unknown";
-    var face = powerFace | 0;
-    if (face < 0 || face > 2) face = 0;
-    var cls = "lv-power face-" + face;
+    var cls = "card power-card";
     if (level === "on" || level === "soon" || level === "off" || level === "emergency") {
       cls += " " + level;
     }
@@ -674,43 +895,40 @@
     }
     stopAlarmTone();
     setPowerCardClass(lastPower);
-    if (!silent) toast("POWER · ок");
+    if (!silent) toast("уведомление света закрыто");
   }
 
   function renderPower(p) {
     lastPower = p || null;
     var el = document.getElementById("lvPower");
-    var val = document.getElementById("lvPowerVal");
-    var sub = document.getElementById("lvPowerSub");
-    var d1k = document.getElementById("lvPowerDay1K");
-    var d1m = document.getElementById("lvPowerDay1Meta");
-    var d2k = document.getElementById("lvPowerDay2K");
-    var d2m = document.getElementById("lvPowerDay2Meta");
-    if (!el || !val) return;
+    var titleEl = document.getElementById("lvPowerTitle");
+    var srcEl = document.getElementById("lvPowerSource");
+    var valEl = document.getElementById("lvPowerVal");
+    var timerEl = document.getElementById("lvPowerTimer");
+    var subEl = document.getElementById("lvPowerSub");
+    var tab1 = document.getElementById("pwTabToday");
+    var tab2 = document.getElementById("pwTabTomorrow");
+    if (!el || !valEl) return;
+
     if (powerWarnActive && (new Date()).getTime() >= powerWarnUntil) {
       dismissPowerWarn(true);
     }
     setPowerCardClass(p);
-    val.textContent = (p && p.label) ? p.label : "НЕМАЄ ДАНИХ";
-    if (sub) sub.textContent = powerStatusSub(p);
-    var today = p && p.todaySched;
-    var tom = p && p.tomorrowSched;
-    if (d1k) d1k.textContent = "СЬОГОДНІ";
-    fillPowerSlots(document.getElementById("lvPowerDay1Slots"), today);
-    renderPowerAsciiBar(document.getElementById("lvPowerDay1Bar"), today, true);
-    if (d1m) {
-      d1m.textContent = daySourceMark(today) +
-        (p && p.group ? (" · " + p.group) : "") +
-        " · tap завтра";
-    }
-    if (d2k) d2k.textContent = "ЗАВТРА";
-    fillPowerSlots(document.getElementById("lvPowerDay2Slots"), tom);
-    renderPowerAsciiBar(document.getElementById("lvPowerDay2Bar"), tom, false);
-    if (d2m) {
-      d2m.textContent = daySourceMark(tom) +
-        (p && p.group ? (" · " + p.group) : "") +
-        " · tap статус";
-    }
+
+    var grp = (p && p.group) ? p.group : "46.1";
+    if (titleEl) titleEl.textContent = "Электросеть · " + grp;
+    if (srcEl) srcEl.textContent = (p && p.source) ? p.source.replace("+", " · ") : "Yasno · ДТЭК";
+    valEl.textContent = friendlyPowerState(p);
+    if (timerEl) timerEl.textContent = calcCountdownChip(p);
+
+    var isToday = powerDayTab !== "tomorrow";
+    var dayObj = p ? (isToday ? p.todaySched : p.tomorrowSched) : null;
+    if (subEl) subEl.textContent = friendlyPowerSub(p, dayObj, isToday);
+    if (tab1) tab1.className = isToday ? "pw-tab on" : "pw-tab";
+    if (tab2) tab2.className = !isToday ? "pw-tab on" : "pw-tab";
+
+    renderPowerTimeline(document.getElementById("lvPowerBar"), dayObj, isToday);
+    fillPowerSlots(document.getElementById("lvPowerSlots"), dayObj);
     maybePowerWarn(p);
   }
 
@@ -738,7 +956,7 @@
     unlockAlarmAudio();
     playAlarmTone();
     setPowerCardClass(p);
-    toast(p.emergency ? "POWER · екстрені · тап = стоп" : ("POWER · скоро " + (p.nextOff || "") + " · тап = стоп"));
+    toast(p.emergency ? "Свет · экстренные (тап = стоп)" : ("Свет · скоро отключение в " + (p.nextOff || "")));
     if (powerWarnTimer) clearTimeout(powerWarnTimer);
     powerWarnTimer = setTimeout(function () {
       dismissPowerWarn(true);
@@ -750,10 +968,6 @@
     var gen = ++powerGen;
     var cached = GC.readPowerCache ? GC.readPowerCache() : null;
     if (cached) renderPower(cached);
-    else {
-      var v0 = document.getElementById("lvPowerVal");
-      if (v0 && (v0.textContent === "…" || !v0.textContent)) v0.textContent = "…";
-    }
     GC.fetchPowerBundle(function (bundle) {
       if (gen !== powerGen) return;
       renderPower(bundle);
@@ -761,12 +975,13 @@
     setTimeout(function () {
       if (gen !== powerGen) return;
       var v = document.getElementById("lvPowerVal");
-      if (v && (v.textContent === "…" || v.textContent === "загрузка…")) {
-        renderPower(cached || { ok: false, label: "НЕМАЄ ДАНИХ", sub: "Kyiv · POWER", level: "unknown" });
+      if (v && (v.textContent === "…" || !v.textContent)) {
+        renderPower(cached || { ok: false, level: "unknown" });
       }
     }, 13000);
   }
 
+  /* ── Hub Connection & Long-Polling (/api/events) ─────────────── */
   function hubIsQuiet() {
     return (new Date()).getTime() < hubQuietUntil;
   }
@@ -783,9 +998,11 @@
     writeHubHold(true);
     hubHeld = true;
     hubQuietUntil = 8640000000000000;
+    var pcSt = document.getElementById("soloPcState");
+    if (pcSt) pcSt.innerHTML = "<span>ПК выключен</span>";
     if (!hubDownNoted) {
       hubDownNoted = true;
-      setMeta("<b>ПК выключен</b><br>standalone · к хабу больше не стучусь");
+      setMeta("<b>ПК выключен</b><br>SOLO · автономный режим");
     }
   }
 
@@ -804,16 +1021,12 @@
   function applyStatusPayload(s) {
     if (!s) return;
     if (typeof s.rev === "number" && s.rev > 0) statusRev = s.rev;
-    var disk = s.disk_free_gb != null ? s.disk_free_gb + " GB free" : "?";
+    var disk = s.disk_free_gb != null ? s.disk_free_gb + " GB свободно" : "?";
     var ip = (s.ips && s.ips[0]) ? s.ips[0] : "—";
     var shortHost = (s.hostname || "").replace(/^DESKTOP-/, "");
-    setMeta(shortHost + " · " + disk + " · " + ip);
-    if (s.hw && s.hw.line) {
-      setHubStats(s.hw.line, { hot: !!s.hw.hot, warn: !!s.hw.warn });
-    } else {
-      setHubStats(shortHost + " · " + disk, null);
-    }
-    syncNetLine(s);
+    setMeta("<b>" + shortHost + " · онлайн</b><br>" + disk + " · " + ip);
+    syncVitalsUI(s);
+    syncRunningAppsUI(s.running_apps || []);
     if (typeof s.volume === "number") syncVolumeUI(s.volume, s.muted);
     if (typeof s.muted === "boolean") isMuted = s.muted;
     if (s.now_playing) updateNowPlaying(s.now_playing);
@@ -871,8 +1084,7 @@
       try {
         applyStatusPayload(JSON.parse(xhr.responseText));
       } catch (eParse) {
-        setMeta("ошибка статуса");
-        setHubStats("ошибка статуса", null);
+        setMeta("ошибка чтения статуса");
       }
       scheduleEventLoop(80);
     };
@@ -886,25 +1098,19 @@
       if (!eventLoopArmed) return;
       scheduleEventLoop(300);
     };
-    try {
-      xhr.send(null);
-    } catch (eSend) {
-      markHubDown();
-    }
+    try { xhr.send(null); } catch (eSend) { markHubDown(); }
   }
 
   function refreshStatus() {
-    if (mode === "solo" && (hubHeld || modeLock === "solo")) return;
     if (GC && GC.isMixedContentHub()) {
-      setMeta("<b>Pages · Solo</b><br>DECK = открыть LAN hub");
+      setMeta("<b>GitHub Pages · SOLO</b><br>DECK · ПК = открыть локальный хаб");
       return;
     }
     if (GC && GC.canUseHubApi && !GC.canUseHubApi()) {
-      setMeta("<b>standalone</b><br>Pages · без LAN hub");
+      setMeta("<b>SOLO · автономно</b><br>без локального хаба");
       return;
     }
-    if (modeLock === "solo") return;
-    if (hubIsQuiet()) return;
+    if (modeLock === "solo" || hubIsQuiet()) return;
     if (mode !== "deck" && failCount >= 2) return;
     var xhr = new XMLHttpRequest();
     xhr.open("GET", hubPath("/api/status"), true);
@@ -916,12 +1122,7 @@
         return;
       }
       markHubUp();
-      try {
-        applyStatusPayload(JSON.parse(xhr.responseText));
-      } catch (e) {
-        setMeta("ошибка статуса");
-        setHubStats("ошибка статуса", null);
-      }
+      try { applyStatusPayload(JSON.parse(xhr.responseText)); } catch (e) {}
     };
     xhr.onerror = function () { markHubDown(); };
     xhr.ontimeout = function () { markHubDown(); };
@@ -929,7 +1130,6 @@
   }
 
   function heartbeat() {
-    if (mode === "solo" && (hubHeld || modeLock === "solo")) return;
     if (GC && GC.isMixedContentHub()) {
       if (mode !== "solo" && modeLock !== "deck") setMode("solo", { auto: true });
       return;
@@ -938,8 +1138,7 @@
       if (mode !== "solo" && modeLock !== "deck") setMode("solo", { auto: true });
       return;
     }
-    if (modeLock === "solo") return;
-    if (hubIsQuiet()) return;
+    if (modeLock === "solo" || hubIsQuiet()) return;
     var xhr = new XMLHttpRequest();
     xhr.open("GET", hubPath("/api/ping"), true);
     xhr.timeout = 2500;
@@ -958,57 +1157,44 @@
   }
 
   function refreshLivingClient() {
-    if (!GC) {
-      var w0 = document.getElementById("lvWeatherVal");
-      if (w0) w0.textContent = "нет core";
-      return;
-    }
+    if (!GC) return;
     var gen = ++livingGen;
     var cached = GC.readLivingCache ? GC.readLivingCache() : null;
-    if (cached) {
-      renderLiving(cached);
-    } else {
-      var wEl = document.getElementById("lvWeatherVal");
-      var aVal0 = document.getElementById("lvAlertVal");
-      if (wEl && (wEl.textContent === "Kyiv · …" || wEl.textContent === "…")) {
-        wEl.textContent = "загрузка…";
-      }
-      if (aVal0 && (aVal0.textContent === "…" || !aVal0.textContent)) {
-        aVal0.textContent = "…";
-      }
-    }
+    if (cached) renderLiving(cached);
     GC.fetchLivingBundle(function (living) {
       if (gen !== livingGen) return;
       renderLiving(living);
     });
-    setTimeout(function () {
-      if (gen !== livingGen) return;
-      var wEl2 = document.getElementById("lvWeatherVal");
-      if (wEl2 && wEl2.textContent === "загрузка…") {
-        wEl2.textContent = "нет данных";
-      }
-      var aVal2 = document.getElementById("lvAlertVal");
-      var aEl2 = document.getElementById("lvAlert");
-      if (aVal2 && (aVal2.textContent === "…" || aVal2.textContent === "загрузка…")) {
-        aVal2.textContent = "НЕТ ДАННЫХ";
-        if (aEl2) aEl2.className = "lv-alert";
-      }
-    }, 12000);
     GC.fetchNews(function (ticker) {
       if (gen !== livingGen) return;
       renderTicker(ticker);
     });
   }
 
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  /* ── Clock & Alarm Module ────────────────────────────────────── */
+  var DAYS_FULL = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+  var MONTHS_RU = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 
   function tickClock() {
     var d = new Date();
-    var days = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
-    var clockEl = document.getElementById("soloClock");
+    var hh = pad2(d.getHours());
+    var mm = pad2(d.getMinutes());
+    var railCl = document.getElementById("railClock");
+    if (railCl) railCl.textContent = hh + ":" + mm;
+
+    var soloCl = document.getElementById("soloClock");
+    if (soloCl) soloCl.innerHTML = hh + "<em>:</em>" + mm;
+
+    var dayEl = document.getElementById("soloDayName");
+    if (dayEl) dayEl.textContent = DAYS_FULL[d.getDay()];
+
     var dateEl = document.getElementById("soloDate");
-    if (clockEl) clockEl.textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-    if (dateEl) dateEl.textContent = days[d.getDay()] + " · " + pad2(d.getDate()) + "." + pad2(d.getMonth() + 1);
+    if (dateEl) dateEl.textContent = d.getDate() + " " + MONTHS_RU[d.getMonth()] + " · Киев";
+
+    if (lastPower && d.getSeconds() === 0) {
+      var timerEl = document.getElementById("lvPowerTimer");
+      if (timerEl) timerEl.textContent = calcCountdownChip(lastPower);
+    }
     checkAlarm(d);
   }
 
@@ -1021,16 +1207,24 @@
     var a = GC.getAlarm();
     var inp = document.getElementById("alarmTime");
     var btn = document.getElementById("alarmToggle");
+    var stLbl = document.getElementById("alarmStateLbl");
     var st = document.getElementById("alarmStatus");
-    if (inp) inp.value = pad2(a.hh || 0) + ":" + pad2(a.mm || 0);
-    if (btn) {
-      btn.textContent = a.enabled ? "On" : "Off";
-      btn.className = a.enabled ? "solo-toggle on" : "solo-toggle";
+    var chip = document.getElementById("soloAlarmChip");
+    var chipTxt = document.getElementById("soloAlarmChipTxt");
+    var timeStr = pad2(a.hh || 0) + ":" + pad2(a.mm || 0);
+
+    if (inp) inp.value = timeStr;
+    if (btn) btn.className = a.enabled ? "toggle-pill on" : "toggle-pill";
+    if (stLbl) {
+      stLbl.textContent = a.enabled ? "Активен" : "Выключен";
+      stLbl.className = a.enabled ? "on" : "";
     }
     if (st) {
-      st.textContent = a.enabled
-        ? ("звонок в " + pad2(a.hh || 0) + ":" + pad2(a.mm || 0) + " · экран открыт")
-        : "будильник выкл";
+      st.textContent = a.enabled ? ("звонок в " + timeStr) : "будильник выкл";
+    }
+    if (chip && chipTxt) {
+      chipTxt.textContent = "Будильник " + timeStr;
+      chip.style.display = a.enabled ? "" : "none";
     }
   }
 
@@ -1044,29 +1238,21 @@
     return alarmAudio;
   }
 
-  /* Must run inside a tap — iOS blocks timer-started Audio.play() */
   function unlockAlarmAudio() {
     ensureAlarmAudio();
     try {
       var p = alarmAudio.play();
       if (p && typeof p.then === "function") {
         p.then(function () {
-          try {
-            alarmAudio.pause();
-            alarmAudio.currentTime = 0;
-          } catch (eP) {}
+          try { alarmAudio.pause(); alarmAudio.currentTime = 0; } catch (eP) {}
           alarmUnlocked = true;
-        }).catch(function () {
-          alarmUnlocked = false;
-        });
+        }).catch(function () { alarmUnlocked = false; });
       } else {
         alarmAudio.pause();
         alarmAudio.currentTime = 0;
         alarmUnlocked = true;
       }
-    } catch (e) {
-      alarmUnlocked = false;
-    }
+    } catch (e) { alarmUnlocked = false; }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
@@ -1103,22 +1289,12 @@
       beepOnce();
       alarmPulse = setInterval(beepOnce, 500);
       return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) { return false; }
   }
 
   function stopAlarmOscPulse() {
-    if (alarmPulse) {
-      clearInterval(alarmPulse);
-      alarmPulse = null;
-    }
-    try {
-      if (alarmOsc) {
-        alarmOsc.stop(0);
-        alarmOsc.disconnect();
-      }
-    } catch (e) {}
+    if (alarmPulse) { clearInterval(alarmPulse); alarmPulse = null; }
+    try { if (alarmOsc) { alarmOsc.stop(0); alarmOsc.disconnect(); } } catch (e) {}
     alarmOsc = null;
   }
 
@@ -1129,11 +1305,9 @@
       alarmAudio.volume = 1;
       alarmAudio.muted = false;
       var p = alarmAudio.play();
-      if (p && typeof p.then === "function") {
-        p.catch(function () {});
-      }
+      if (p && typeof p.then === "function") p.catch(function () {});
     } catch (e) {}
-    toast("ALARM");
+    toast("БУДИЛЬНИК");
   }
 
   function stopAlarmTone() {
@@ -1169,15 +1343,11 @@
     var d = new Date();
     var nowT = d.getHours() * 60 + d.getMinutes();
     var alarmT = (a.hh | 0) * 60 + (a.mm | 0);
-    if (nowT >= alarmT) {
-      alarmFiredKey = alarmDayKey(d, a.hh | 0, a.mm | 0);
-    } else {
-      alarmFiredKey = "";
-    }
+    alarmFiredKey = (nowT >= alarmT) ? alarmDayKey(d, a.hh | 0, a.mm | 0) : "";
   }
 
+  /* ── SOLO Backlit FM Tuner & Sliding Needle ──────────────────── */
   var radioPlaying = false;
-  var radioAudioEl = null;
 
   function ensureRadioAudio() {
     var el = document.getElementById("radioNative");
@@ -1202,7 +1372,6 @@
     el.style.zIndex = "0";
     el.style.pointerEvents = "none";
     try { el.volume = 1; el.muted = false; } catch (eV) {}
-    radioAudioEl = el;
     radioAudio = el;
     return el;
   }
@@ -1220,136 +1389,54 @@
     } catch (e1) {}
   }
 
-  function syncRadioNowPlaying() {
+  function positionFreqNeedle() {
     if (!GC) return;
-    var st = GC.stationById(GC.getRadioId());
-    if (soloFace !== "tv") {
-      var nt = document.getElementById("nowTitle");
-      var na = document.getElementById("nowArtist");
-      if (nt) nt.textContent = st.name;
-      if (na) na.textContent = radioPlaying ? "Radio · live" : "Radio · ready";
-      if (nowApp) {
-        nowApp.className = "media-app on";
-        nowApp.textContent = "RADIO";
-      }
-      if (nowArt) {
-        nowArt.className = "now-art";
-        nowArt.removeAttribute("src");
-      }
+    var needle = document.getElementById("freqNeedle");
+    var wrap = document.getElementById("radioChipBar");
+    var win = document.getElementById("freqWindow");
+    if (!needle || !wrap || !win) return;
+    var cur = GC.getRadioId();
+    var btns = wrap.getElementsByTagName("button");
+    var activeBtn = null;
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-id") === cur) { activeBtn = btns[i]; break; }
     }
-    var playLabel = radioPlaying ? "Stop" : "Play";
-    var playBtn = document.getElementById("radioPlayBtn");
-    if (playBtn) playBtn.textContent = playLabel;
-    var soloPlay = document.getElementById("soloRadioPlayBtn");
-    if (soloPlay && soloFace !== "tv") soloPlay.textContent = playLabel;
-    if (GC.publishRadioNow) {
-      GC.publishRadioNow({
-        playing: radioPlaying,
-        id: st.id,
-        name: st.name,
-        t: new Date().getTime()
-      });
-    }
-  }
-
-  function syncMusicTvNowPlaying() {
-    if (!GC) return;
-    var nt = document.getElementById("nowTitle");
-    var na = document.getElementById("nowArtist");
-    if (tvSource === "cs") {
-      if (nt) nt.textContent = csNowLabel || (GC.getCsGroup() || "CS").toUpperCase();
-      if (na) {
-        na.textContent = musicTvPlaying
-          ? ("CS · " + (csNowLogin || "live"))
-          : "CS · ready";
-      }
-      if (nowApp) {
-        nowApp.className = "media-app on";
-        nowApp.textContent = "CS";
-      }
-    } else {
-      var ch = GC.musicChannelById(GC.getMusicTvId());
-      if (nt) nt.textContent = ch.name;
-      if (na) na.textContent = musicTvPlaying ? "Music TV · live" : "Music TV · ready";
-      if (nowApp) {
-        nowApp.className = "media-app on";
-        nowApp.textContent = "TV";
-      }
-    }
-    if (nowArt) {
-      nowArt.className = "now-art";
-      nowArt.removeAttribute("src");
-    }
-    var soloPlay = document.getElementById("soloRadioPlayBtn");
-    if (soloPlay) soloPlay.textContent = musicTvPlaying ? "Stop" : "Play";
-  }
-
-  function syncActiveNowPlaying() {
-    if (soloFace === "tv") syncMusicTvNowPlaying();
-    else syncRadioNowPlaying();
-  }
-
-  function syncSoloFaceButtons() {
-    var btnR = document.getElementById("soloFaceRadioBtn");
-    var btnTv = document.getElementById("soloFaceTvBtn");
-    if (btnR) btnR.className = soloFace === "radio" ? "solo-face-btn on" : "solo-face-btn";
-    if (btnTv) btnTv.className = soloFace === "tv" ? "solo-face-btn on" : "solo-face-btn";
-  }
-
-  function syncSoloFaceUI() {
-    if (!GC) return;
-    if (soloFaceBusy) {
-      syncSoloFaceButtons();
-      syncActiveNowPlaying();
-      return;
-    }
-    var faceRadio = document.getElementById("soloFaceRadio");
-    var faceTv = document.getElementById("soloFaceTv");
-    var wrap = document.getElementById("soloFaces");
-    if (faceRadio) faceRadio.className = soloFace === "radio" ? "solo-face on" : "solo-face";
-    if (faceTv) faceTv.className = soloFace === "tv" ? "solo-face on" : "solo-face";
-    if (wrap) wrap.className = "solo-faces";
-    syncSoloFaceButtons();
-    syncActiveNowPlaying();
-  }
-
-  function setSoloFaceMode(face) {
-    if (!GC) return;
-    var next = face === "tv" ? "tv" : "radio";
-    if (next === soloFace) {
-      syncSoloFaceUI();
-      syncBodyClass();
-      return;
-    }
-    /* Instant switch — face slide/reflow was janky on iPad 2 */
-    if (soloFaceAnimTimer) {
-      clearTimeout(soloFaceAnimTimer);
-      soloFaceAnimTimer = null;
-    }
-    soloFaceBusy = false;
-    soloFace = next;
-    GC.setSoloFace(soloFace);
-    if (soloFace === "tv") {
-      try { if (radioPlaying) stopRadio({ quiet: true }); } catch (e1) {}
-    } else {
-      try { if (musicTvPlaying) stopMusicTv({ quiet: true }); } catch (e2) {}
-      try { clearCsLiveBar(); } catch (e3) {}
-    }
-    syncBodyClass();
-    syncSoloFaceUI();
-    toast(soloFace === "tv" ? "TV" : "Radio");
+    if (!activeBtn) return;
+    var winRect = win.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    if (!winRect.width) return;
+    var x = Math.round(btnRect.left - winRect.left + btnRect.width / 2);
+    var tr = "translate3d(" + x + "px, 0, 0)";
+    needle.style.webkitTransform = tr;
+    needle.style.transform = tr;
   }
 
   function syncRadioUI() {
     if (!GC) return;
     var cur = GC.getRadioId();
-    syncRadioNowPlaying();
+    var st = GC.stationById(cur);
+    var idx = GC.stationIndex ? GC.stationIndex(cur) : 0;
+    if (idx < 0) idx = 0;
+
+    var freqEl = document.getElementById("radioFreqNum");
+    var titleEl = document.getElementById("radioStTitle");
+    var subEl = document.getElementById("radioStSub");
+    if (freqEl) freqEl.textContent = "FM STREAM · " + (RADIO_FREQS[idx % RADIO_FREQS.length] || "101.5 MHz");
+    if (titleEl) titleEl.textContent = st.name;
+    if (subEl) subEl.textContent = radioPlaying ? "0nlineradio · прямой эфир" : "0nlineradio · готов к эфиру";
+    setSvgPath("radioPlayIcon", radioPlaying ? ICON_PAUSE : ICON_PLAY);
+
     var wrap = document.getElementById("radioChipBar");
-    if (!wrap) return;
-    var buttons = wrap.getElementsByTagName("button");
-    for (var i = 0; i < buttons.length; i++) {
-      var b = buttons[i];
-      b.className = b.getAttribute("data-id") === cur ? "radio-chip on" : "radio-chip";
+    if (wrap) {
+      var buttons = wrap.getElementsByTagName("button");
+      for (var i = 0; i < buttons.length; i++) {
+        var b = buttons[i];
+        b.className = b.getAttribute("data-id") === cur ? "radio-chip on" : "radio-chip";
+      }
+    }
+    positionFreqNeedle();
+    if (GC.publishRadioNow) {
+      GC.publishRadioNow({ playing: radioPlaying, id: st.id, name: st.name, t: new Date().getTime() });
     }
   }
 
@@ -1359,27 +1446,27 @@
     if (!wrap) return;
     wrap.innerHTML = "";
     var cur = GC.getRadioId();
+    var count = GC.RADIO_STATIONS.length || 1;
+    var pct = (100 / count).toFixed(3) + "%";
     for (var i = 0; i < GC.RADIO_STATIONS.length; i++) {
       (function (st) {
         var btn = document.createElement("button");
         btn.type = "button";
+        btn.style.width = pct;
         btn.className = st.id === cur ? "radio-chip on" : "radio-chip";
         btn.setAttribute("data-id", st.id);
         btn.textContent = st.name;
         btn.onclick = function () {
           GC.setRadioId(st.id);
           syncRadioUI();
-          if (radioPlaying) {
-            unlockRadioAudio();
-            playRadio();
-          } else {
-            syncRadioNowPlaying();
-          }
+          unlockRadioAudio();
+          playRadio();
         };
         wrap.appendChild(btn);
       })(GC.RADIO_STATIONS[i]);
     }
     syncRadioUI();
+    setTimeout(positionFreqNeedle, 60);
   }
 
   var radioTryList = [];
@@ -1394,15 +1481,11 @@
       try { old.onerror = null; old.onplaying = null; } catch (eH) {}
       try { old.parentNode.removeChild(old); } catch (eR) {}
     }
-    radioAudioEl = null;
     radioAudio = null;
     var el = ensureRadioAudio();
     var gen = ++radioPlayGen;
-    var stName = "";
-    try {
-      var st0 = GC && GC.stationById(GC.getRadioId());
-      stName = st0 && st0.name ? st0.name : "";
-    } catch (eN) {}
+    var st0 = GC && GC.stationById(GC.getRadioId());
+    var stName = (st0 && st0.name) ? st0.name : "";
     el.onerror = null;
     el.onplaying = null;
     el.src = url;
@@ -1411,19 +1494,18 @@
       if (gen !== radioPlayGen) return;
       radioTryIdx++;
       if (radioTryIdx < radioTryList.length) {
-        toast("radio retry…");
         playRadioUrl(radioTryList[radioTryIdx]);
       } else {
         radioPlaying = false;
         syncRadioUI();
-        toast("radio fail" + (stName ? (" · " + stName) : ""));
+        toast("ошибка радио · " + stName);
       }
     };
     el.onplaying = function () {
       if (gen !== radioPlayGen) return;
       radioPlaying = true;
       syncRadioUI();
-      toast("radio · " + (stName || "on"));
+      toast("эфир · " + (stName || "FM"));
     };
     var p = null;
     try {
@@ -1436,7 +1518,6 @@
         if (gen !== radioPlayGen) return;
         radioPlaying = true;
         syncRadioUI();
-        toast("radio · " + (stName || "on"));
       }).catch(function () {
         if (gen !== radioPlayGen) return;
         radioTryIdx++;
@@ -1444,22 +1525,17 @@
         else {
           radioPlaying = false;
           syncRadioUI();
-          toast("radio fail · tap Play");
+          toast("нажми Play ещё раз");
         }
       });
     } else {
       radioPlaying = true;
       syncRadioUI();
-      toast("radio · " + (stName || "on"));
     }
   }
 
   function playRadio() {
-    if (!GC) return;
-    if (mode !== "solo") {
-      toast("radio · только STANDALONE");
-      return;
-    }
+    if (!GC || mode !== "solo") return;
     try { if (musicTvPlaying) stopMusicTv({ quiet: true }); } catch (eTv) {}
     unlockRadioAudio();
     var st = GC.stationById(GC.getRadioId());
@@ -1467,12 +1543,7 @@
     if (st.url) radioTryList.push(st.url);
     if (st.url2 && st.url2 !== st.url) radioTryList.push(st.url2);
     if (st.url3 && st.url3 !== st.url && st.url3 !== st.url2) radioTryList.push(st.url3);
-    if (!radioTryList.length) {
-      radioPlaying = false;
-      syncRadioUI();
-      toast("radio fail");
-      return;
-    }
+    if (!radioTryList.length) return;
     radioTryIdx = 0;
     playRadioUrl(radioTryList[0]);
   }
@@ -1483,12 +1554,11 @@
       var el = ensureRadioAudio();
       el.pause();
       el.removeAttribute("src");
-      while (el.firstChild) el.removeChild(el.firstChild);
       try { el.load(); } catch (e2) {}
     } catch (e) {}
     radioPlaying = false;
     syncRadioUI();
-    if (!opts.quiet) toast("radio stop");
+    if (!opts.quiet) toast("радио остановлено");
   }
 
   function toggleRadio() {
@@ -1504,14 +1574,41 @@
     if (radioPlaying) playRadio();
   }
 
+  /* ── SOLO Faces (Radio ↔ TV) & Music TV / CS LIVE ────────────── */
+  function syncSoloFaceUI() {
+    var faceRadio = document.getElementById("soloFaceRadio");
+    var faceTv = document.getElementById("soloFaceTv");
+    var btnR = document.getElementById("soloFaceRadioBtn");
+    var btnTv = document.getElementById("soloFaceTvBtn");
+    if (faceRadio) faceRadio.className = soloFace === "radio" ? "solo-face on" : "solo-face";
+    if (faceTv) faceTv.className = soloFace === "tv" ? "solo-face on" : "solo-face";
+    if (btnR) btnR.className = soloFace === "radio" ? "solo-face-btn on" : "solo-face-btn";
+    if (btnTv) btnTv.className = soloFace === "tv" ? "solo-face-btn on" : "solo-face-btn";
+    syncBodyClass();
+    if (soloFace === "radio") setTimeout(positionFreqNeedle, 30);
+  }
+
+  function setSoloFaceMode(face) {
+    if (!GC) return;
+    var next = face === "tv" ? "tv" : "radio";
+    soloFace = next;
+    GC.setSoloFace(soloFace);
+    if (soloFace === "tv") {
+      try { if (radioPlaying) stopRadio({ quiet: true }); } catch (e1) {}
+    } else {
+      try { if (musicTvPlaying) stopMusicTv({ quiet: true }); } catch (e2) {}
+      try { clearCsLiveBar(); } catch (e3) {}
+    }
+    syncSoloFaceUI();
+  }
+
   function musicTvVideo() {
     return document.getElementById("musicTvVideo");
   }
 
   function syncMusicTvStage() {
     var stage = document.getElementById("musicTvStage");
-    if (!stage) return;
-    stage.className = musicTvPlaying ? "tv-stage playing" : "tv-stage";
+    if (stage) stage.className = musicTvPlaying ? "tv-stage playing" : "tv-stage";
   }
 
   function syncCsLiveBar() {
@@ -1551,7 +1648,6 @@
     }
     syncCsLiveBar();
     syncMusicTvStage();
-    if (soloFace === "tv") syncMusicTvNowPlaying();
   }
 
   function renderCsLiveRow(group, channels) {
@@ -1562,7 +1658,7 @@
     if (!csLiveList.length) {
       var empty = document.createElement("span");
       empty.className = "cs-live-empty";
-      empty.textContent = "no live · " + String(group || "").toUpperCase();
+      empty.textContent = "сейчас нет активных трансляций CS2";
       bar.appendChild(empty);
       return;
     }
@@ -1572,10 +1668,8 @@
         btn.type = "button";
         btn.className = (ch.id === csNowId) ? "radio-chip on" : "radio-chip";
         btn.setAttribute("data-cs-id", ch.id);
-        btn.textContent = ch.label || ch.login || ch.id;
-        btn.onclick = function () {
-          playCsTv(group, ch.id);
-        };
+        btn.textContent = "● " + (ch.label || ch.login || ch.id);
+        btn.onclick = function () { playCsTv(group, ch.id); };
         bar.appendChild(btn);
       })(csLiveList[i]);
     }
@@ -1589,18 +1683,13 @@
     syncMusicTvChips();
     if (!GC.canUseHubApi || !GC.canUseHubApi()) {
       clearCsLiveBar();
-      toast("CS · нужен хаб");
+      toast("для CS LIVE нужен включённый ПК-хаб");
       return;
     }
     var bar = document.getElementById("csLiveBar");
     if (bar) {
-      bar.innerHTML = "";
-      var wait = document.createElement("span");
-      wait.className = "cs-live-empty";
-      wait.textContent = "ищем…";
-      bar.appendChild(wait);
+      bar.innerHTML = '<span class="cs-live-empty">проверяем, кто сейчас в эфире…</span>';
     }
-    toast("CS · кто в эфире…");
     var gen = ++csStatusGen;
     var url = GC.apiUrl("/api/cs/status?group=" + encodeURIComponent(g) + "&refresh=1");
     GC.xhrGet(url, 20000, function (txt) {
@@ -1613,12 +1702,11 @@
         if (list[i] && list[i].live) live.push(list[i]);
       }
       renderCsLiveRow(g, live);
-      if (!live.length) toast("нет эфира · " + g.toUpperCase());
-      else toast("CS · " + live.length + " live");
+      toast(live.length ? ("CS LIVE · в эфире: " + live.length) : "сейчас нет стримов");
     }, function () {
       if (gen !== csStatusGen) return;
       clearCsLiveBar();
-      toast("CS · хаб offline");
+      toast("CS LIVE · хаб недоступен");
     });
   }
 
@@ -1657,10 +1745,8 @@
         btn.className = "radio-chip";
         btn.setAttribute("data-kind", "cs");
         btn.setAttribute("data-group", grp.id);
-        btn.textContent = grp.name;
-        btn.onclick = function () {
-          loadCsLiveRow(grp.id);
-        };
+        btn.textContent = "CS · " + grp.name;
+        btn.onclick = function () { loadCsLiveRow(grp.id); };
         wrap.appendChild(btn);
       })(groups[g]);
     }
@@ -1670,17 +1756,13 @@
   function playVideoUrl(url, label, opts) {
     opts = opts || {};
     var el = musicTvVideo();
-    if (!el || !url) {
-      toast((opts.failToast) || "TV fail");
-      return;
-    }
+    if (!el || !url) { toast(opts.failToast || "ошибка потока"); return; }
     var gen = ++musicTvPlayGen;
     try { el.pause(); } catch (eP) {}
     try { el.removeAttribute("src"); } catch (eS) {}
     try { el.load(); } catch (eL0) {}
     el.onerror = null;
     el.onplaying = null;
-    try { el.onstalled = null; } catch (eSt) {}
     el.setAttribute("playsinline", "true");
     el.setAttribute("webkit-playsinline", "true");
     el.setAttribute("controls", "controls");
@@ -1691,57 +1773,43 @@
       if (gen !== musicTvPlayGen) return;
       musicTvPlaying = false;
       syncMusicTvChips();
-      toast(opts.failToast || ("TV fail · " + (label || "")));
+      toast(opts.failToast || ("ошибка TV · " + (label || "")));
     };
     el.onplaying = function () {
       if (gen !== musicTvPlayGen) return;
       musicTvPlaying = true;
       syncMusicTvChips();
-      toast(opts.okToast || ("TV · " + (label || "on")));
+      toast(opts.okToast || ("TV · " + (label || "эфир")));
     };
     var p = null;
-    try {
-      el.muted = false;
-      el.volume = 1;
-      p = el.play();
-    } catch (e2) { p = null; }
+    try { el.muted = false; el.volume = 1; p = el.play(); } catch (e2) { p = null; }
     if (p && typeof p.then === "function") {
       p.then(function () {
         if (gen !== musicTvPlayGen) return;
         musicTvPlaying = true;
         syncMusicTvChips();
-        toast(opts.okToast || ("TV · " + (label || "on")));
       }).catch(function () {
         if (gen !== musicTvPlayGen) return;
         musicTvPlaying = false;
         syncMusicTvChips();
-        toast(opts.failToast || "TV fail · tap channel");
+        toast("нажми канал ещё раз");
       });
     } else {
       musicTvPlaying = true;
       syncMusicTvChips();
-      toast(opts.okToast || ("TV · " + (label || "on")));
     }
   }
 
   function playMusicTv() {
-    if (!GC) return;
-    if (mode !== "solo") {
-      toast("TV · только STANDALONE");
-      return;
-    }
+    if (!GC || mode !== "solo") return;
     if (soloFace !== "tv") setSoloFaceMode("tv");
     try { if (radioPlaying) stopRadio({ quiet: true }); } catch (eR) {}
     tvSource = "music";
     csNowId = "";
     clearCsLiveBar();
     var ch = GC.musicChannelById(GC.getMusicTvId());
-    if (!ch || !ch.url) {
-      toast("TV fail");
-      return;
-    }
-    var urls = [];
-    if (ch.url) urls.push(ch.url);
+    if (!ch || !ch.url) return;
+    var urls = [ch.url];
     if (ch.url2 && ch.url2 !== ch.url) urls.push(ch.url2);
     var tryIdx = 0;
     var gen = ++musicTvPlayGen;
@@ -1750,27 +1818,17 @@
       if (tryIdx >= urls.length) {
         musicTvPlaying = false;
         syncMusicTvChips();
-        toast("TV fail · " + ch.name);
+        toast("канал недоступен · " + ch.name);
         return;
       }
-      var url = urls[tryIdx];
       var el = musicTvVideo();
       if (!el) return;
       try { el.pause(); } catch (eP) {}
       try { el.removeAttribute("src"); } catch (eS) {}
       try { el.load(); } catch (eL0) {}
-      el.onerror = null;
-      el.onplaying = null;
-      el.setAttribute("playsinline", "true");
-      el.setAttribute("webkit-playsinline", "true");
-      el.setAttribute("controls", "controls");
-      try { el.removeAttribute("crossorigin"); } catch (eC) {}
-      el.src = url;
-      try { el.load(); } catch (eL) {}
       el.onerror = function () {
         if (gen !== musicTvPlayGen) return;
         tryIdx++;
-        if (tryIdx < urls.length) toast("TV retry…");
         tryOne();
       };
       el.onplaying = function () {
@@ -1779,18 +1837,15 @@
         syncMusicTvChips();
         toast("TV · " + ch.name);
       };
+      el.src = urls[tryIdx];
+      try { el.load(); } catch (eL) {}
       var p = null;
-      try {
-        el.muted = false;
-        el.volume = 1;
-        p = el.play();
-      } catch (e2) { p = null; }
+      try { el.muted = false; el.volume = 1; p = el.play(); } catch (e2) { p = null; }
       if (p && typeof p.then === "function") {
         p.then(function () {
           if (gen !== musicTvPlayGen) return;
           musicTvPlaying = true;
           syncMusicTvChips();
-          toast("TV · " + ch.name);
         }).catch(function () {
           if (gen !== musicTvPlayGen) return;
           tryIdx++;
@@ -1799,72 +1854,53 @@
       } else {
         musicTvPlaying = true;
         syncMusicTvChips();
-        toast("TV · " + ch.name);
       }
     }
     tryOne();
   }
 
   function playCsTv(group, presetId) {
-    if (!GC) return;
-    if (mode !== "solo") {
-      toast("CS · только STANDALONE");
-      return;
-    }
+    if (!GC || mode !== "solo") return;
     if (soloFace !== "tv") setSoloFaceMode("tv");
     try { if (radioPlaying) stopRadio({ quiet: true }); } catch (eR) {}
     if (!GC.canUseHubApi || !GC.canUseHubApi()) {
-      toast("CS · нужен хаб");
-      musicTvPlaying = false;
-      syncMusicTvChips();
+      toast("для CS LIVE нужен хаб на ПК");
       return;
     }
     var g = group || GC.getCsGroup() || "live";
     var pid = presetId || csNowId || "";
-    if (!pid) {
-      loadCsLiveRow(g);
-      return;
-    }
+    if (!pid) { loadCsLiveRow(g); return; }
     GC.setCsGroup(g);
     tvSource = "cs";
     csNowId = pid;
-    csNowLabel = g.toUpperCase();
-    csNowLogin = "…";
     syncMusicTvChips();
-    toast("CS · подключаем…");
+    toast("подключаю поток CS2…");
     var gen = ++musicTvPlayGen;
-    var url = GC.apiUrl(
-      "/api/cs/play?group=" + encodeURIComponent(g) +
-      "&id=" + encodeURIComponent(pid)
-    );
+    var url = GC.apiUrl("/api/cs/play?group=" + encodeURIComponent(g) + "&id=" + encodeURIComponent(pid));
     GC.xhrGet(url, 45000, function (txt) {
       if (gen !== musicTvPlayGen) return;
       var data = null;
       try { data = JSON.parse(txt); } catch (eJ) { data = null; }
       if (!data || !data.ok || !data.url) {
         musicTvPlaying = false;
-        csNowLogin = "";
         syncMusicTvChips();
-        var err = data && data.error ? data.error : "нет эфира";
-        toast("CS · " + err);
+        toast("CS · " + ((data && data.error) ? data.error : "нет эфира"));
         return;
       }
       csNowId = data.id || pid;
-      csNowLabel = data.label || data.login || g.toUpperCase();
-      csNowLogin = data.login || "";
-      var playUrl = data.url || "";
+      csNowLabel = data.label || data.login || "CS LIVE";
+      var playUrl = data.url;
       if (playUrl.charAt(0) === "/") playUrl = GC.apiUrl(playUrl);
       syncCsLiveBar();
       playVideoUrl(playUrl, csNowLabel, {
         okToast: "CS · " + csNowLabel,
-        failToast: "CS fail · " + csNowLabel
+        failToast: "ошибка потока · " + csNowLabel
       });
     }, function () {
       if (gen !== musicTvPlayGen) return;
       musicTvPlaying = false;
-      csNowLogin = "";
       syncMusicTvChips();
-      toast("CS · хаб offline");
+      toast("CS · хаб недоступен");
     });
   }
 
@@ -1880,58 +1916,13 @@
       el.onplaying = null;
     }
     musicTvPlaying = false;
-    if (tvSource !== "cs") {
-      csNowLabel = "";
-      csNowLogin = "";
-      csNowId = "";
-    }
     syncMusicTvChips();
-    if (!opts.quiet) toast(tvSource === "cs" ? "CS stop" : "TV stop");
+    if (!opts.quiet) toast("поток остановлен");
   }
 
-  function toggleMusicTv() {
-    if (musicTvPlaying) stopMusicTv();
-    else if (tvSource === "cs") {
-      if (csNowId) playCsTv(GC.getCsGroup(), csNowId);
-      else loadCsLiveRow(GC.getCsGroup());
-    } else playMusicTv();
-  }
-
-  function stepMusicTv(delta) {
-    if (!GC) return;
-    if (tvSource === "cs") {
-      if (csLiveList.length) {
-        var idx = 0;
-        for (var i = 0; i < csLiveList.length; i++) {
-          if (csLiveList[i].id === csNowId) { idx = i; break; }
-        }
-        var n = csLiveList.length;
-        idx = ((idx + (delta || 1)) % n + n) % n;
-        playCsTv("live", csLiveList[idx].id);
-        return;
-      }
-      loadCsLiveRow("live");
-      return;
-    }
-    var next = GC.nextMusicChannelId(GC.getMusicTvId(), delta);
-    GC.setMusicTvId(next);
-    syncMusicTvChips();
-    if (musicTvPlaying || soloFace === "tv") playMusicTv();
-  }
-
-  function toggleSoloMedia() {
-    if (soloFace === "tv") toggleMusicTv();
-    else toggleRadio();
-  }
-
-  function stepSoloMedia(delta) {
-    if (soloFace === "tv") stepMusicTv(delta);
-    else stepRadio(delta);
-  }
-
+  /* ── DECK Actions, Volume Presets, Output Routing & Macros ───── */
   function doAction(name) {
-    if (mode !== "deck") { toast("hub offline"); return; }
-    toast("…");
+    if (mode !== "deck") { toast("ПК выключен"); return; }
     var xhr = new XMLHttpRequest();
     xhr.open("POST", hubPath("/api/action"), true);
     xhr.setRequestHeader("Content-Type", "application/json");
@@ -1940,20 +1931,17 @@
       if (xhr.readyState !== 4) return;
       try {
         var r = JSON.parse(xhr.responseText || "{}");
-        toast(r.ok ? (r.result || "ok") : (r.error || "fail"));
+        toast(r.ok ? (r.result || "выполнено") : (r.error || "ошибка"));
         if (typeof r.volume === "number") syncVolumeUI(r.volume, r.muted);
         if (typeof r.muted === "boolean") isMuted = r.muted;
-        setTimeout(refreshStatus, 400);
-      } catch (e) {
-        toast("fail");
-      }
+        setTimeout(refreshStatus, 350);
+      } catch (e) { toast("ошибка"); }
     };
     xhr.send(JSON.stringify({ name: name }));
   }
 
   function sendAudioScene(scene) {
-    if (mode !== "deck") { toast("hub offline"); return; }
-    toast("…");
+    if (mode !== "deck") { toast("ПК выключен"); return; }
     var xhr = new XMLHttpRequest();
     xhr.open("POST", hubPath("/api/action"), true);
     xhr.setRequestHeader("Content-Type", "application/json");
@@ -1962,15 +1950,13 @@
       if (xhr.readyState !== 4) return;
       try {
         var r = JSON.parse(xhr.responseText || "{}");
-        toast(r.ok ? (r.result || "ok") : (r.error || "fail"));
+        toast(r.ok ? (r.result || "выход переключён") : (r.error || "ошибка"));
         if (r.audio) syncAudioUI(r.audio);
         setTimeout(refreshStatus, 350);
-      } catch (e) { toast("fail"); }
+      } catch (e) { toast("ошибка"); }
     };
     xhr.send(JSON.stringify({ name: "audio_scene", value: scene }));
   }
-
-  var volValueEl = document.getElementById("volValue");
 
   function nearestPreset(v) {
     var presets = [15, 30, 50, 75, 100];
@@ -1987,34 +1973,28 @@
     lastVolume = v;
     if (typeof mutedFlag === "boolean") isMuted = mutedFlag;
     else if (v === 0) isMuted = true;
-    if (volValueEl) volValueEl.textContent = (isMuted ? "MUTE · " : "") + v + "%";
-    var meterFill = document.getElementById("volMeterFill");
-    if (meterFill) {
-      meterFill.style.width = (isMuted ? 0 : v) + "%";
-      meterFill.className = isMuted ? "vol-meter-fill muted" : "vol-meter-fill";
-    }
-    var presets = document.querySelectorAll(".vol-preset");
+
     var muteOn = isMuted || v === 0;
+    renderDialVisual(v, muteOn);
+
+    var presets = document.querySelectorAll(".vol-preset");
     var hit = muteOn ? -1 : nearestPreset(v);
     for (var i = 0; i < presets.length; i++) {
       var btn = presets[i];
       var isMuteBtn = btn.getAttribute("data-action") === "mute";
-      var on = false;
       if (isMuteBtn) {
-        on = muteOn;
+        btn.className = muteOn ? "tkey active vol-preset" : "tkey coral vol-preset";
       } else {
         var pv = parseInt(btn.getAttribute("data-vol"), 10);
-        on = !muteOn && pv === hit;
+        btn.className = (!muteOn && pv === hit) ? "tkey tint vol-preset" : "tkey vol-preset";
       }
-      btn.className = on ? "vol-preset on" : "vol-preset";
     }
   }
 
   function sendVolume(v) {
-    if (mode !== "deck") { toast("hub offline"); return; }
+    if (mode !== "deck") { toast("ПК выключен"); return; }
     isMuted = (v === 0);
     syncVolumeUI(v, isMuted);
-    toast("…");
     var xhr = new XMLHttpRequest();
     xhr.open("POST", hubPath("/api/action"), true);
     xhr.setRequestHeader("Content-Type", "application/json");
@@ -2023,14 +2003,30 @@
       if (xhr.readyState !== 4) return;
       try {
         var r = JSON.parse(xhr.responseText || "{}");
-        toast(r.ok ? (r.result || "ok") : (r.error || "fail"));
         if (typeof r.volume === "number") syncVolumeUI(r.volume, r.muted);
         if (typeof r.muted === "boolean") isMuted = r.muted;
-      } catch (e) { toast("fail"); }
+      } catch (e) {}
     };
     xhr.send(JSON.stringify({ name: "vol_set", value: v }));
   }
 
+  function doMacro(name) {
+    if (mode !== "deck" || !GC || !GC.canUseHubApi()) { toast("ПК выключен"); return; }
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", hubPath("/api/action"), true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      try {
+        var r = JSON.parse(xhr.responseText || "{}");
+        toast(r.ok ? (r.result || "выполнено") : (r.error || "ошибка"));
+      } catch (e) { toast("ошибка"); }
+    };
+    xhr.send(JSON.stringify({ name: "macro", value: name }));
+  }
+
+  /* ── Event Bindings ──────────────────────────────────────────── */
   var presetBtns = document.querySelectorAll(".vol-preset");
   for (var pi = 0; pi < presetBtns.length; pi++) {
     (function (btn) {
@@ -2049,6 +2045,18 @@
   var sceneSpEl = document.getElementById("sceneSp");
   if (sceneSpEl) sceneSpEl.onclick = function () { sendAudioScene("bluetooth"); };
 
+  var actionBtns = document.querySelectorAll("button.pad, #mediaControlsDeck button.media-btn");
+  for (var ai = 0; ai < actionBtns.length; ai++) {
+    (function (btn) {
+      btn.onclick = function () {
+        var m = btn.getAttribute("data-macro");
+        if (m) { doMacro(m); return; }
+        doAction(btn.getAttribute("data-action"));
+      };
+    })(actionBtns[ai]);
+  }
+
+  /* Alarm controls */
   var alarmToggleEl = document.getElementById("alarmToggle");
   if (alarmToggleEl) {
     alarmToggleEl.onclick = function () {
@@ -2063,10 +2071,10 @@
       if (a.enabled) {
         unlockAlarmAudio();
         armAlarmForToday();
-        toast("alarm on");
+        toast("будильник включён");
       } else {
         stopAlarmTone();
-        toast("alarm off");
+        toast("будильник выключен");
       }
       syncAlarmUI();
     };
@@ -2076,7 +2084,7 @@
   if (alarmStopEl) {
     alarmStopEl.onclick = function () {
       stopAlarmTone();
-      toast("alarm stop");
+      toast("сигнал остановлен");
     };
   }
 
@@ -2094,34 +2102,7 @@
     };
   }
 
-  function doMacro(name) {
-    if (mode !== "deck" || !GC || !GC.canUseHubApi()) { toast("hub offline"); return; }
-    toast("…");
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", hubPath("/api/action"), true);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.timeout = 8000;
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
-      try {
-        var r = JSON.parse(xhr.responseText || "{}");
-        toast(r.ok ? (r.result || "ok") : (r.error || "fail"));
-      } catch (e) { toast("fail"); }
-    };
-    xhr.send(JSON.stringify({ name: "macro", value: name }));
-  }
-
-  var actionBtns = document.querySelectorAll("button.pad, #mediaControlsDeck button.media-btn");
-  for (var i = 0; i < actionBtns.length; i++) {
-    (function (btn) {
-      btn.onclick = function () {
-        var m = btn.getAttribute("data-macro");
-        if (m) { doMacro(m); return; }
-        doAction(btn.getAttribute("data-action"));
-      };
-    })(actionBtns[i]);
-  }
-
+  /* Radio & Quick TV controls */
   function bindRadioBtn(id, fn) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -2133,55 +2114,74 @@
   bindRadioBtn("radioPlayBtn", toggleRadio);
   bindRadioBtn("radioPrevBtn", function () { stepRadio(-1); });
   bindRadioBtn("radioNextBtn", function () { stepRadio(1); });
-  bindRadioBtn("soloRadioPlayBtn", toggleSoloMedia);
-  bindRadioBtn("soloRadioPrevBtn", function () { stepSoloMedia(-1); });
-  bindRadioBtn("soloRadioNextBtn", function () { stepSoloMedia(1); });
 
-  (function () {
-    var btnR = document.getElementById("soloFaceRadioBtn");
-    var btnTv = document.getElementById("soloFaceTvBtn");
-    if (btnR) {
-      btnR.onclick = function () { setSoloFaceMode("radio"); };
-    }
-    if (btnTv) {
-      btnTv.onclick = function () { setSoloFaceMode("tv"); };
-    }
-  })();
+  var btnR = document.getElementById("soloFaceRadioBtn");
+  var btnTv = document.getElementById("soloFaceTvBtn");
+  if (btnR) btnR.onclick = function () { setSoloFaceMode("radio"); };
+  if (btnTv) btnTv.onclick = function () { setSoloFaceMode("tv"); };
 
-  (function bindDeckPages() {
-    var gridEl = document.getElementById("deckPages");
-    var dots = document.getElementById("deckDots");
-    if (gridEl) {
-      gridEl.addEventListener("touchstart", function (e) {
-        if (e.touches && e.touches[0]) gridEl._x0 = e.touches[0].clientX;
-      }, false);
-      gridEl.addEventListener("touchend", function (e) {
-        if (!(e.changedTouches && e.changedTouches[0])) return;
-        var dx = (e.changedTouches[0].clientX || 0) - (gridEl._x0 || 0);
-        if (Math.abs(dx) > 44) {
-          deckPage += dx < 0 ? 1 : -1;
-          syncDeckPage();
-        }
-      }, false);
-    }
-    if (dots) {
-      dots.onclick = function (e) {
-        var t = e.target || e.srcElement;
-        while (t && t !== dots) {
-          var pg = t.getAttribute && t.getAttribute("data-pg");
-          if (pg != null) {
-            deckPage = parseInt(pg, 10) || 0;
-            syncDeckPage();
-            return;
+  var tvStopBtn = document.getElementById("tvStopBtn");
+  if (tvStopBtn) tvStopBtn.onclick = function () { stopMusicTv(); };
+
+  var quickTvWrap = document.getElementById("soloQuickTv");
+  if (quickTvWrap) {
+    var qBtns = quickTvWrap.getElementsByTagName("button");
+    for (var qi = 0; qi < qBtns.length; qi++) {
+      (function (qb) {
+        qb.onclick = function () {
+          var mId = qb.getAttribute("data-tv-music");
+          var csG = qb.getAttribute("data-tv-cs");
+          setSoloFaceMode("tv");
+          if (csG) {
+            loadCsLiveRow(csG);
+          } else if (mId && GC) {
+            tvSource = "music";
+            GC.setMusicTvId(mId);
+            syncMusicTvChips();
+            playMusicTv();
           }
-          t = t.parentNode;
-        }
-      };
+        };
+      })(qBtns[qi]);
     }
-    syncDeckPage();
-  })();
+  }
 
+  /* Power Today / Tomorrow tabs + card tap */
+  var pwTabToday = document.getElementById("pwTabToday");
+  var pwTabTomorrow = document.getElementById("pwTabTomorrow");
+  if (pwTabToday) {
+    pwTabToday.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      powerDayTab = "today";
+      renderPower(lastPower);
+    };
+  }
+  if (pwTabTomorrow) {
+    pwTabTomorrow.onclick = function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      powerDayTab = "tomorrow";
+      renderPower(lastPower);
+    };
+  }
+  var pwCard = document.getElementById("lvPower");
+  if (pwCard) {
+    pwCard.onclick = function () {
+      unlockAlarmAudio();
+      if (powerWarnActive) {
+        dismissPowerWarn(false);
+        return;
+      }
+      powerDayTab = (powerDayTab === "today") ? "tomorrow" : "today";
+      renderPower(lastPower);
+    };
+  }
+
+  window.addEventListener("resize", function () {
+    positionFreqNeedle();
+  }, false);
+
+  /* ── Boot Sequence ───────────────────────────────────────────── */
   hideChrome();
+  syncVolumeUI(50, false);
   initRadioUI();
   initMusicTvUI();
   syncBodyClass();
@@ -2191,27 +2191,12 @@
   tickClock();
   setInterval(tickClock, 1000);
 
-  (function () {
-    var pw = document.getElementById("lvPower");
-    if (!pw) return;
-    pw.onclick = function (ev) {
-      if (ev && ev.preventDefault) ev.preventDefault();
-      unlockAlarmAudio();
-      if (powerWarnActive) {
-        dismissPowerWarn(false);
-        return;
-      }
-      powerFace = ((powerFace | 0) + 1) % 3;
-      setPowerCardClass(lastPower);
-    };
-  })();
-
   refreshLivingClient();
-  setInterval(refreshLivingClient, 60000);
-  setTimeout(refreshLivingClient, 4000);
+  setInterval(refreshLivingClient, 30000);
+  setTimeout(refreshLivingClient, 3000);
   refreshPowerClient();
-  setInterval(refreshPowerClient, 60000);
-  setTimeout(refreshPowerClient, 3500);
+  setInterval(refreshPowerClient, 45000);
+  setTimeout(refreshPowerClient, 2500);
 
   if (!hubHeld) {
     heartbeat();
@@ -2219,10 +2204,9 @@
     startEventLoop();
   } else {
     setMode("solo", { auto: true });
-    setMeta("<b>standalone</b><br>ПК был выключен · DECK когда включишь");
+    setMeta("<b>SOLO · автономно</b><br>ПК был выключен · включится автоматически");
   }
   setInterval(heartbeat, 8000);
-  /* Status push via /api/events long-poll; slow fallback if loop stopped */
   setInterval(function () {
     if (!eventLoopArmed && mode === "deck" && !hubIsQuiet()) {
       refreshStatus();

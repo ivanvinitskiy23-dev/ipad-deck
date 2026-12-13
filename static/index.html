@@ -5,272 +5,449 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Qwiqly Deck v106" />
+  <meta name="apple-mobile-web-app-title" content="Qwiqly Deck v107" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
-  <title>Qwiqly Deck v106</title>
-  <link rel="stylesheet" href="deck.css?v=106" />
+  <title>Qwiqly Deck v107</title>
+  <link rel="stylesheet" href="deck.css?v=107" />
 </head>
 <body class="mode-solo">
   <div id="app">
     <div id="deckStack">
 
-      <div class="crt-frame">
-        <div class="crt-titlebar">
-          <span class="brand deck-only">QWIQLY // DECK</span>
-          <span class="brand solo-only">NIGHTWIRE // SOLO</span>
-          <span class="hub-stats" id="hubStats">—</span>
-          <span class="hub-net" id="hubNet"></span>
-          <span class="ver">v106</span>
+      <!-- ── 1. ВЕРХНЯЯ ШИНА ПРИБОРА (Единая для DECK и SOLO) ── -->
+      <header class="rail" id="header">
+        <button type="button" class="tkey sys-btn" id="infoChip">
+          <i class="led-bar" aria-hidden="true"></i>
+          <span>SYS</span>
+        </button>
+
+        <div class="brand-mark deck-only"><b>Qwiqly</b><span>Deck</span></div>
+        <div class="brand-mark solo-only"><b>Nightwire</b><span id="soloBrandSub">Solo</span></div>
+
+        <!-- Датчики ПК в режиме DECK -->
+        <div class="vitals deck-only" id="vitalsBar">
+          <div class="v-pill" id="vCpuPill">
+            <span>CPU</span>
+            <b id="vCpuVal">—</b>
+            <svg viewBox="0 0 36 12" aria-hidden="true"><polyline id="vCpuSpark" fill="none" stroke="#b8dc9f" stroke-width="1.5" points="0,9 36,9"/></svg>
+          </div>
+          <div class="v-pill" id="vGpuPill">
+            <span>GPU</span>
+            <b id="vGpuVal">—</b>
+            <svg viewBox="0 0 36 12" aria-hidden="true"><polyline id="vGpuSpark" fill="none" stroke="#b8dc9f" stroke-width="1.5" points="0,9 36,9"/></svg>
+          </div>
+          <div class="v-pill" id="vRamPill"><span>RAM</span> <b id="vRamVal">—</b></div>
+          <div class="v-pill" id="vNetPill"><span>LAN</span> <b id="vNetVal">—</b></div>
+          <div class="v-pill" id="vDiskPill"><span id="vDiskLbl">C:</span> <b id="vDiskVal">—</b></div>
+          <span class="hub-stats-fallback" id="hubStats" style="display:none">—</span>
+          <span id="hubNet" style="display:none"></span>
         </div>
-      </div>
 
-      <header id="header">
-        <div class="header-row">
-          <button type="button" class="menu-chip" id="infoChip">
-            <span class="menu-chip-led" aria-hidden="true"></span>
-            <span class="menu-chip-label">SYS</span>
-          </button>
+        <!-- Переключатель Часы/Радио ↔ TV в режиме SOLO -->
+        <div class="seg-switch solo-only" id="soloFaceToggle" aria-label="Радио или TV">
+          <button type="button" class="solo-face-btn on" id="soloFaceRadioBtn" data-face="radio">Часы и Радио</button>
+          <button type="button" class="solo-face-btn" id="soloFaceTvBtn" data-face="tv">TV · Стримы</button>
+        </div>
 
-          <div class="solo-face-toggle" id="soloFaceToggle" aria-label="Radio or TV">
-            <button type="button" class="solo-face-btn on" id="soloFaceRadioBtn" data-face="radio">R</button>
-            <button type="button" class="solo-face-btn" id="soloFaceTvBtn" data-face="tv">TV</button>
-          </div>
-
-          <div class="media-col">
-            <div class="media-center">
-              <div class="media-main">
-                <img class="now-art" id="nowArt" alt="" width="48" height="48" />
-                <div class="media-text">
-                  <div class="media-title" id="nowTitle">-- NO SIGNAL --</div>
-                  <div class="media-sub">
-                    <span class="media-artist" id="nowArtist"></span><span class="media-app" id="nowApp"></span>
-                  </div>
-                  <div class="media-bars" id="nowBars"></div>
-                </div>
-              </div>
-            </div>
-            <div class="media-controls deck-media-only" id="mediaControlsDeck">
-              <button type="button" class="media-btn" data-action="media_play">Play</button>
-              <button type="button" class="media-btn" data-action="media_pause">Pause</button>
-            </div>
-            <div class="media-controls solo-media-only" id="mediaControlsSolo">
-              <button type="button" class="media-btn" id="soloRadioPrevBtn">Prev</button>
-              <button type="button" class="media-btn" id="soloRadioPlayBtn">Play</button>
-              <button type="button" class="media-btn" id="soloRadioNextBtn">Next</button>
-            </div>
-          </div>
-
-          <div id="living">
-            <div class="lv-weather" id="lvWeather">
-              <span class="lv-k">WX · KYIV</span>
-              <span class="lv-v" id="lvWeatherVal">Kyiv · …</span>
-            </div>
-            <div class="lv-alert" id="lvAlert">
-              <span class="lv-k">ALERT</span>
-              <span class="lv-v" id="lvAlertVal">…</span>
-              <span class="lv-sub" id="lvAlertSub">Kyiv</span>
-            </div>
-            <div class="lv-power face-0" id="lvPower" title="tap: статус → сьогодні → завтра">
-              <div class="pw-inner" id="lvPowerInner">
-                <div class="pw-face pw-face-0">
-                  <span class="lv-k">POWER · GRID</span>
-                  <span class="lv-v" id="lvPowerVal">…</span>
-                  <span class="lv-sub" id="lvPowerSub">46.1 · Kyiv</span>
-                </div>
-                <div class="pw-face pw-face-1">
-                  <span class="lv-k" id="lvPowerDay1K">СЬОГОДНІ</span>
-                  <div class="pw-slots" id="lvPowerDay1Slots"></div>
-                  <div class="pw-bar" id="lvPowerDay1Bar" aria-hidden="true"></div>
-                  <span class="pw-meta" id="lvPowerDay1Meta">tap · завтра</span>
-                </div>
-                <div class="pw-face pw-face-2">
-                  <span class="lv-k" id="lvPowerDay2K">ЗАВТРА</span>
-                  <div class="pw-slots" id="lvPowerDay2Slots"></div>
-                  <div class="pw-bar" id="lvPowerDay2Bar" aria-hidden="true"></div>
-                  <span class="pw-meta" id="lvPowerDay2Meta">tap · статус</span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="rail-right">
+          <div class="status-chip deck-only" id="tgBadge"><i></i><span>TG бот</span></div>
+          <div class="v-pill solo-only" id="soloPcState"><span>ПК выключен</span></div>
+          <div class="status-chip solo-only" id="soloAlarmChip" style="display:none"><i></i><span id="soloAlarmChipTxt">07:00</span></div>
+          <div class="rail-clock" id="railClock">--:--</div>
         </div>
       </header>
 
-      <div id="ticker">
-        <div class="ticker-clip">
-          <div class="ticker-track" id="tickerTrack"><span>feed…</span></div>
-        </div>
-      </div>
+      <!-- ── 2. ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ ── -->
+      <div class="workspace" id="workspace">
 
-      <div class="solo-only solo-panel" id="soloPanel">
-        <div class="solo-faces" id="soloFaces">
-          <div class="solo-face on" id="soloFaceRadio">
-            <div class="solo-radio-grid">
-              <div class="solo-clock-well">
-                <div class="solo-title" id="soloTitle">CHRONO // KYIV</div>
-                <div class="solo-clock" id="soloClock">--:--</div>
-                <div class="solo-date" id="soloDate">—</div>
-              </div>
+        <!-- ================= РЕЖИМ DECK (01) ================= -->
+        <div class="deck-area deck-only" id="deckPages">
 
-              <div class="solo-side-col">
-                <div class="radio-dock" id="radioDock">
-                  <div class="solo-block-h">FM / STREAM TUNER</div>
-                  <div class="media-controls" id="mediaControlsRadio">
-                    <button type="button" class="media-btn" id="radioPrevBtn">Prev</button>
-                    <button type="button" class="media-btn" id="radioPlayBtn">Play</button>
-                    <button type="button" class="media-btn" id="radioNextBtn">Next</button>
-                  </div>
-                  <div class="radio-chip-bar" id="radioChipBar"></div>
-                </div>
-
-                <div class="solo-block">
-                  <div class="solo-block-h">ALARM MODULE</div>
-                  <div class="solo-alarm-box">
-                    <div class="solo-alarm-row solo-alarm-time-row">
-                      <input type="time" id="alarmTime" value="07:00" />
+          <!-- Левая колонка: Трек + Поворотный регулятор звука -->
+          <div class="card audio-col">
+            <div class="audio-top-group">
+              <div class="well np-well">
+                <div class="np-box">
+                  <img class="now-art" id="nowArt" alt="" width="52" height="52" />
+                  <div class="np-art-placeholder" id="nowArtPlaceholder" aria-hidden="true"></div>
+                  <div class="np-meta">
+                    <div class="np-top">
+                      <h3 class="media-title" id="nowTitle">Нет сигнала</h3>
+                      <span class="src-tag media-app" id="nowApp"></span>
                     </div>
-                    <div class="solo-alarm-row solo-alarm-actions">
-                      <button type="button" class="solo-toggle" id="alarmToggle">Off</button>
-                      <button type="button" class="solo-stop-btn" id="alarmStop">Stop</button>
-                    </div>
-                    <div class="solo-alarm-status" id="alarmStatus">будильник выкл</div>
+                    <p class="media-artist" id="nowArtist">Ожидание медиа с ПК</p>
+                    <div class="media-bars" id="nowBars"></div>
                   </div>
                 </div>
               </div>
+              <div class="tp-row" id="mediaControlsDeck">
+                <button type="button" class="tkey media-btn" data-action="media_prev" aria-label="Предыдущий">
+                  <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg>
+                </button>
+                <button type="button" class="tkey active media-btn" id="deckPlayPauseBtn" data-action="media_toggle" aria-label="Пауза / Пуск">
+                  <svg id="deckPlayIcon" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button type="button" class="tkey media-btn" data-action="media_next" aria-label="Следующий">
+                  <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M16 5h2v14h-2zM14.5 12 5 19V5z"/></svg>
+                </button>
+              </div>
             </div>
-            <audio id="radioNative" class="radio-native" preload="auto" playsinline webkit-playsinline></audio>
-          </div>
 
-          <div class="solo-face" id="soloFaceTv">
-            <div class="tv-stage" id="musicTvStage">
-              <video id="musicTvVideo" playsinline webkit-playsinline controls preload="none"></video>
-              <div class="tv-idle" id="musicTvIdle">SELECT CHANNEL</div>
+            <!-- Ювелирная поворотная шайба громкости -->
+            <div class="dial-block">
+              <div class="dial" id="volDialTouch">
+                <svg id="volDialSvg" width="188" height="188" viewBox="0 0 196 196">
+                  <defs>
+                    <linearGradient id="knobMetal" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#252a24"/>
+                      <stop offset="100%" stop-color="#131613"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="98" cy="98" r="88" fill="#070807" stroke="#1f241e" stroke-width="1"/>
+                  <g id="dialTicks"></g>
+                  <circle cx="98" cy="98" r="73" fill="none" stroke="#1a1f19" stroke-width="8"
+                          stroke-dasharray="344 459" transform="rotate(135 98 98)" stroke-linecap="round"/>
+                  <circle id="dialArc" cx="98" cy="98" r="73" fill="none" stroke="#b8dc9f" stroke-width="8"
+                          stroke-dasharray="172 459" transform="rotate(135 98 98)" stroke-linecap="round"/>
+                  <circle cx="98" cy="98" r="57" fill="url(#knobMetal)" stroke="#31382f" stroke-width="1.2"/>
+                  <circle cx="98" cy="98" r="50" fill="#121512" stroke="#1d221c" stroke-width="1"/>
+                  <g id="dialPointer" transform="rotate(0 98 98)">
+                    <circle id="dialPointerDot" cx="98" cy="54" r="3.4" fill="#b8dc9f"/>
+                  </g>
+                </svg>
+                <div class="dial-center">
+                  <div class="dial-num"><span id="volValue">50</span><sup>%</sup></div>
+                  <span class="dial-sub" id="volSubText">мастер-уровень</span>
+                </div>
+              </div>
             </div>
-            <div class="tv-chip-bar" id="musicTvChipBar"></div>
-            <div class="tv-chip-bar cs-live-bar" id="csLiveBar" aria-label="CS live channels"></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="grid deck-pages deck-only" id="deckPages">
-        <div class="deck-console">
-
-          <div class="deck-page on" data-page="0">
-            <div class="vol-card">
-              <div class="vol-top">
-                <div class="vol-title">MASTER AUDIO</div>
-                <div class="vol-value" id="volValue">50%</div>
+            <div class="audio-bot-group">
+              <div class="vol-pills">
+                <button type="button" class="tkey coral vol-preset" data-action="mute">M</button>
+                <button type="button" class="tkey vol-preset" data-vol="15">15</button>
+                <button type="button" class="tkey vol-preset" data-vol="30">30</button>
+                <button type="button" class="tkey vol-preset" data-vol="50">50</button>
+                <button type="button" class="tkey vol-preset" data-vol="75">75</button>
+                <button type="button" class="tkey vol-preset" data-vol="100">100</button>
               </div>
-              <div class="vol-meter" aria-hidden="true">
-                <div class="vol-meter-fill" id="volMeterFill" style="width:50%"></div>
-              </div>
-              <div class="vol-presets">
-                <button type="button" class="vol-preset" data-action="mute">MUTE</button>
-                <button type="button" class="vol-preset" data-vol="15">15%</button>
-                <button type="button" class="vol-preset" data-vol="30">30%</button>
-                <button type="button" class="vol-preset" data-vol="50">50%</button>
-                <button type="button" class="vol-preset" data-vol="75">75%</button>
-                <button type="button" class="vol-preset" data-vol="100">100%</button>
-              </div>
-              <div class="vol-sub-title">OUTPUT ROUTING</div>
-              <div class="scene-row" id="sceneRow">
-                <button type="button" class="scene-btn" id="sceneHp" data-scene="headphones">
-                  <span class="k">OUT A · HP</span>
+              <div class="out-row" id="sceneRow">
+                <button type="button" class="tkey out-btn scene-btn" id="sceneHp" data-scene="headphones">
+                  <b><span>Наушники</span><i></i></b>
                   <span class="sub" id="sceneHpSub">—</span>
                 </button>
-                <button type="button" class="scene-btn" id="sceneSp" data-scene="bluetooth">
-                  <span class="k">OUT B · BT</span>
-                  <span class="sub" id="sceneSpSub">offline</span>
+                <button type="button" class="tkey out-btn scene-btn" id="sceneSp" data-scene="bluetooth">
+                  <b><span>Bluetooth</span><i></i></b>
+                  <span class="sub" id="sceneSpSub">не подключён</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="deck-page" data-page="1">
-            <div class="hw-module">
-              <div class="section">LAUNCH MATRIX</div>
-              <div class="row">
-                <button type="button" class="pad leaf" data-action="telegram"><span class="ico ico-tg"></span><span class="lbl">Telegram</span></button>
-                <button type="button" class="pad leaf" data-action="discord"><span class="ico ico-dc"></span><span class="lbl">Discord</span></button>
+          <!-- Центральная колонка: Матрица запуска 4×2 + 5 системных кнопок -->
+          <div class="center-col">
+            <div class="card launch-card">
+              <div class="card-h">
+                <span>Матрица запуска</span>
+                <em id="runningCount">готово к запуску</em>
               </div>
-              <div class="row">
-                <button type="button" class="pad lantern" data-action="chrome"><span class="ico ico-ch"></span><span class="lbl">Chrome</span></button>
-                <button type="button" class="pad lantern" data-action="steam"><span class="ico ico-st"></span><span class="lbl">Steam</span></button>
-              </div>
-              <div class="row">
-                <button type="button" class="pad leaf" data-action="faceit"><span class="ico ico-fc"></span><span class="lbl">FACEIT</span></button>
-                <button type="button" class="pad lantern" data-action="faceit_stack"><span class="ico ico-fs"></span><span class="lbl">FACEIT+</span></button>
-              </div>
-              <div class="row">
-                <button type="button" class="pad leaf" data-action="cs2"><span class="ico ico-cs"></span><span class="lbl">CS2</span></button>
-                <button type="button" class="pad lantern" data-action="pubg"><span class="ico ico-pg"></span><span class="lbl">PUBG</span></button>
+              <div class="launch-grid">
+                <button type="button" class="tkey pad app-key" data-action="telegram" data-app-key="telegram">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#b8dc9f" d="M21 4 3 11l6.5 2.4L18 7l-6 7.8V20l3.4-3.3L19 19z"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">01</span><b>Telegram</b><small class="app-st">мессенджер</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="discord" data-app-key="discord">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#d8c8aa" d="M19 6a14 14 0 0 0-3.6-1.1l-.4.8a12 12 0 0 0-6 0l-.4-.8A14 14 0 0 0 5 6C2.8 9.3 2.3 12.6 2.6 15.8A14 14 0 0 0 7 18l.9-1.4c-.5-.2-1-.5-1.5-.8.4.3 2.7 1.3 5.6 1.3s5.2-1 5.6-1.3c-.5.3-1 .6-1.5.8L17 18a14 14 0 0 0 4.4-2.2c.4-3.6-.5-6.8-2.4-9.8zM9.5 13.8c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5zm5 0c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5z"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">02</span><b>Discord</b><small class="app-st">войс-чат</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="chrome" data-app-key="chrome">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#f2f4ef" stroke-width="1.9"/><circle cx="12" cy="12" r="3.4" fill="#b8dc9f"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">03</span><b>Chrome</b><small class="app-st">браузер</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="steam" data-app-key="steam">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#c4cbc0" stroke-width="1.8"/><circle cx="9" cy="14.5" r="2.1" fill="#f2f4ef"/><circle cx="15" cy="9.5" r="2.1" fill="#b8dc9f"/><path stroke="#f2f4ef" stroke-width="1.9" d="M10.5 13.3 13.6 10.8"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">04</span><b>Steam</b><small class="app-st">библиотека</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="faceit" data-app-key="faceit">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#e5af5e" d="M6 5h12v3.2H9.8v2.4H16v3H9.8V19H6z"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">05</span><b>FACEIT</b><small class="app-st">платформа</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key hero" data-action="faceit_stack" data-app-key="cs2">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#0a1008" d="M5 5h10v3H8.5v2H14v2.8H8.5V18H5zm12 6h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx hero-idx">06 · СТЕК</span><b>FACEIT + CS2</b><small class="app-st">античит + игра</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="cs2" data-app-key="cs2">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="#b8dc9f" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="#b8dc9f"/><path stroke="#b8dc9f" stroke-width="1.7" d="M12 3.5v3.5M12 17v3.5M3.5 12H7m10 0h3.5"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">07</span><b>CS2</b><small class="app-st">быстрый старт</small></span>
+                </button>
+
+                <button type="button" class="tkey pad app-key" data-action="pubg" data-app-key="pubg">
+                  <span class="app-top">
+                    <span class="app-ico"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="13.5" r="5.8" fill="none" stroke="#d8c8aa" stroke-width="1.9"/><path stroke="#d8c8aa" stroke-width="2.3" stroke-linecap="round" d="M15 9.5 19.8 5"/></svg></span>
+                    <span class="app-led"></span>
+                  </span>
+                  <span class="app-foot"><span class="app-idx">08</span><b>PUBG</b><small class="app-st">Battlegrounds</small></span>
+                </button>
               </div>
             </div>
-          </div>
 
-          <div class="deck-page" data-page="2">
-            <div class="hw-module">
-              <div class="section">SYSTEM OPS</div>
-              <div class="row single">
-                <button type="button" class="pad lantern" data-action="cursor"><span class="ico ico-cu"></span><span class="lbl">Cursor</span></button>
-              </div>
-              <div class="row">
-                <button type="button" class="pad leaf" data-macro="flush_dns"><span class="ico ico-cu"></span><span class="lbl">Flush DNS</span></button>
-                <button type="button" class="pad leaf" data-macro="recycle_empty"><span class="ico ico-cu"></span><span class="lbl">Recycle</span></button>
-              </div>
-              <div class="row">
-                <button type="button" class="pad warn" data-action="lock"><span class="ico ico-lk"></span><span class="lbl">Lock PC</span></button>
-                <button type="button" class="pad warn" data-macro="sleep_pc"><span class="ico ico-lk"></span><span class="lbl">Sleep PC</span></button>
-              </div>
+            <div class="ops-row">
+              <button type="button" class="tkey pad op-key" data-action="cursor" data-app-key="cursor">
+                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#b8dc9f" stroke-width="2" stroke-linecap="round" d="m6 8 4 4-4 4m6 0h6"/></svg>
+                <span>Cursor</span>
+              </button>
+              <button type="button" class="tkey pad op-key" data-macro="flush_dns">
+                <svg width="19" height="19" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8" fill="none" stroke="#c4cbc0" stroke-width="1.7"/><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M4.2 12h15.6M12 4.2c2.7 3 2.7 12.6 0 15.6"/></svg>
+                <span>Flush DNS</span>
+              </button>
+              <button type="button" class="tkey pad op-key" data-macro="recycle_empty">
+                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#c4cbc0" stroke-width="1.7" d="M5 7h14M9 7V4.5h6V7m-7.8 0 .9 12h7.8l.9-12"/></svg>
+                <span>Корзина</span>
+              </button>
+              <button type="button" class="tkey coral pad op-key" data-action="lock">
+                <svg width="19" height="19" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="#e06d5a" stroke-width="1.8"/><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+                <span>Блок ПК</span>
+              </button>
+              <button type="button" class="tkey coral pad op-key" data-macro="sleep_pc">
+                <svg width="19" height="19" viewBox="0 0 24 24"><path fill="none" stroke="#e06d5a" stroke-width="1.8" d="M17.5 14.5A6.8 6.8 0 0 1 9.5 6.5a6.8 6.8 0 1 0 8 8z"/></svg>
+                <span>Сон ПК</span>
+              </button>
             </div>
           </div>
-
         </div>
-        <div class="deck-dots" id="deckDots"></div>
+
+        <!-- ================= РЕЖИМ SOLO (05 + TV) ================= -->
+        <div class="solo-area solo-only" id="soloPanel">
+          <div class="solo-faces" id="soloFaces">
+
+            <!-- Грань 1: Прикроватные часы + FM-тюнер со шкалой + Будильник -->
+            <div class="solo-face on" id="soloFaceRadio">
+              <div class="card clock-card">
+                <div class="big-time" id="soloClock">--<em>:</em>--</div>
+                <div class="clock-side">
+                  <div class="ambient-tag">Ночной режим экрана</div>
+                  <div class="clock-date">
+                    <b id="soloDayName">—</b>
+                    <span id="soloDate">Киев</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card tuner-card" id="radioDock">
+                <div class="tuner-top">
+                  <div class="tuner-station">
+                    <div class="freq-num" id="radioFreqNum">FM STREAM · 98.4 MHz</div>
+                    <h3 id="radioStTitle">Chill</h3>
+                    <p id="radioStSub">0nlineradio · готов к эфиру</p>
+                  </div>
+                  <div class="tuner-eq" id="radioEqBars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="tuner-ctl" id="mediaControlsRadio">
+                    <button type="button" class="tkey rbtn" id="radioPrevBtn" aria-label="Предыдущая станция">
+                      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg>
+                    </button>
+                    <button type="button" class="tkey active rbtn play" id="radioPlayBtn" aria-label="Пуск / Стоп">
+                      <svg id="radioPlayIcon" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button type="button" class="tkey rbtn" id="radioNextBtn" aria-label="Следующая станция">
+                      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M16 5h2v14h-2zM14.5 12 5 19V5z"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="well freq-window" id="freqWindow">
+                  <div class="freq-ticks-major" aria-hidden="true"></div>
+                  <div class="freq-ticks-minor" aria-hidden="true"></div>
+                  <div class="freq-needle" id="freqNeedle" aria-hidden="true"></div>
+                  <div class="freq-names" id="radioChipBar"></div>
+                </div>
+              </div>
+
+              <div class="solo-bottom">
+                <div class="card alarm-card">
+                  <div class="alarm-input-wrap">
+                    <small class="alarm-lbl">Будильник</small>
+                    <input type="time" id="alarmTime" value="07:00" />
+                  </div>
+                  <div class="alarm-meta">
+                    <b id="alarmStateLbl">Выключен</b>
+                    <span id="alarmStatus">будильник выкл</span>
+                  </div>
+                  <div class="alarm-controls">
+                    <button type="button" class="tkey solo-stop-btn" id="alarmStop" title="Остановить сигнал">Стоп</button>
+                    <button type="button" class="toggle-pill" id="alarmToggle" aria-label="Включить будильник"><span class="toggle-knob"></span></button>
+                  </div>
+                </div>
+
+                <div class="card tv-quick" id="soloQuickTv">
+                  <small>TV</small>
+                  <button type="button" class="tkey ch-pill" data-tv-music="rock">Rock</button>
+                  <button type="button" class="tkey ch-pill" data-tv-music="rap">Rap</button>
+                  <button type="button" class="tkey ch-pill" data-tv-music="pop">Pop</button>
+                  <button type="button" class="tkey coral ch-pill" data-tv-cs="live">CS LIVE</button>
+                </div>
+              </div>
+
+              <audio id="radioNative" class="radio-native" preload="auto" playsinline webkit-playsinline></audio>
+            </div>
+
+            <!-- Грань 2: Music TV & CS LIVE -->
+            <div class="solo-face" id="soloFaceTv">
+              <div class="tv-stage" id="musicTvStage">
+                <video id="musicTvVideo" playsinline webkit-playsinline controls preload="none"></video>
+                <div class="tv-idle" id="musicTvIdle">
+                  <div class="tv-play-ring"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#b8dc9f" d="M8 5v14l11-7z"/></svg></div>
+                  <b id="tvIdleTitle">Выбери канал эфира</b>
+                  <span>Music TV или прямая трансляция CS LIVE</span>
+                </div>
+              </div>
+
+              <div class="card tv-bars-card">
+                <div class="tv-bar-row">
+                  <div class="tv-chip-bar" id="musicTvChipBar"></div>
+                  <button type="button" class="tkey tv-stop-btn" id="tvStopBtn">Стоп</button>
+                </div>
+                <div class="tv-chip-bar cs-live-bar" id="csLiveBar" aria-label="CS live channels"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================= ПРАВАЯ КОЛОНКА КИЕВА (Единая!) ================= -->
+        <aside class="city-col" id="living">
+          <div class="card wx-card" id="lvWeather">
+            <div class="card-h"><span>Погода · Киев</span><em>Open-Meteo</em></div>
+            <div class="wx-main">
+              <div class="wx-temp"><span id="lvWeatherTemp">…</span><sup>°</sup></div>
+              <div class="wx-meta">
+                <b id="lvWeatherVal">Загрузка…</b>
+                <span id="lvWeatherSub">Киев</span>
+              </div>
+              <svg class="wx-svg" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="#889184" stroke-width="1.5" d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z"/>
+                <path stroke="#b8dc9f" stroke-width="1.7" stroke-linecap="round" d="M9 18v2M12 18v3M15 18v2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card alert-card" id="lvAlert">
+            <div class="card-h"><span>Воздушная тревога</span></div>
+            <div class="alert-row">
+              <b id="lvAlertVal">…</b>
+              <span class="al-badge" id="lvAlertBadge">ожидание</span>
+            </div>
+            <div class="alert-sub" id="lvAlertSub">Киев</div>
+          </div>
+
+          <div class="card power-card" id="lvPower">
+            <div class="card-h">
+              <span id="lvPowerTitle">Электросеть · 46.1</span>
+              <em id="lvPowerSource">Yasno · ДТЭК</em>
+            </div>
+            <div class="pw-hero">
+              <div class="pw-state" id="lvPowerVal">…</div>
+              <div class="pw-timer" id="lvPowerTimer">—</div>
+            </div>
+            <div class="pw-sub" id="lvPowerSub">очередь 46.1 · Киев</div>
+
+            <div class="well timeline-well">
+              <div class="bar24" id="lvPowerBar" aria-hidden="true"></div>
+              <div class="bar-hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+
+            <div class="pw-slots" id="lvPowerSlots"></div>
+
+            <div class="well pw-tabs" id="lvPowerTabs">
+              <button type="button" class="pw-tab on" id="pwTabToday" data-day="today">Сегодня</button>
+              <button type="button" class="pw-tab" id="pwTabTomorrow" data-day="tomorrow">Завтра</button>
+            </div>
+          </div>
+        </aside>
+
       </div>
+
+      <!-- ── 3. НИЖНЯЯ ПОЛНОШИРИННАЯ ЛЕНТА НОВОСТЕЙ ── -->
+      <footer class="ticker" id="ticker">
+        <div class="ticker-badge"><i class="led-dot" aria-hidden="true"></i><span>ЭФИР</span></div>
+        <div class="ticker-viewport">
+          <div class="ticker-track" id="tickerTrack"><span>Загрузка ленты новостей…</span></div>
+        </div>
+      </footer>
 
     </div>
   </div>
 
   <div id="toast" aria-live="polite"></div>
 
+  <!-- Системная шторка SYS -->
   <div id="drawer">
     <div class="drawer-back" id="drawerBack"></div>
     <div class="drawer-panel">
-      <div class="drawer-title">SYSTEM CONSOLE</div>
-      <div class="mode-badge" id="modeBadge">…</div>
-
-      <div class="drawer-section">Operating Mode</div>
-      <div class="mode-pills">
-        <button type="button" class="mode-pill" id="modeDeckBtn" data-mode="deck">DECK</button>
-        <button type="button" class="mode-pill" id="modeSoloBtn" data-mode="solo">STANDALONE</button>
+      <div class="drawer-h">
+        <b>Системная консоль</b>
+        <span class="status-chip" id="modeBadge">DECK</span>
       </div>
-      <div class="drawer-hint">DECK = управление ПК и звуком · STANDALONE = радио, ТВ и будильник без ПК</div>
 
-      <div class="drawer-section">LAN Hub Endpoint</div>
-      <input class="hub-field" id="hubInput" type="text" placeholder="http://192.168.0.247:8787" />
-      <button class="drawer-btn" id="hubSave" type="button">Save Hub URL</button>
+      <div class="drawer-section">Режим работы устройства</div>
+      <div class="mode-pills">
+        <button type="button" class="tkey mode-pill" id="modeDeckBtn" data-mode="deck">DECK · ПК</button>
+        <button type="button" class="tkey mode-pill" id="modeSoloBtn" data-mode="solo">SOLO · Часы</button>
+      </div>
+      <div class="drawer-hint">DECK — управление ПК и звуком · SOLO — прикроватные часы, радио, ТВ и будильник без ПК</div>
 
-      <div class="drawer-section">Telemetry &amp; Display</div>
-      <div class="meta" id="meta">подключение…</div>
-      <button class="fs-btn" id="fsBtn" type="button">Fullscreen tip</button>
-      <div class="meta" id="buildMeta">build v106 · obsidian cockpit</div>
+      <div class="drawer-section">Адрес локального хаба (LAN)</div>
+      <input class="well hub-field" id="hubInput" type="text" placeholder="http://192.168.0.247:8787" />
+      <button class="tkey tint drawer-btn" id="hubSave" type="button">Сохранить подключение</button>
+
+      <div class="drawer-section">Телеметрия связи</div>
+      <div class="well meta" id="meta">подключение…</div>
+      <button class="tkey fs-btn" id="fsBtn" type="button">Полный экран на iPad</button>
+      <div class="well meta" id="buildMeta">build v107 · pistachio luxury</div>
     </div>
   </div>
 
+  <!-- Подсказка добавления на экран Домой -->
   <div id="tip">
-    На старом iPad полный экран так:
+    На старом iPad полный экран включается так:
     <br><b>Поделиться → На экран «Домой»</b>
-    <br>открой ярлык — без строки Safari.
-    <br><br>Важно: добавляй URL с версией:
-    <br><b id="tipUrl">http://192.168.0.247:8787/?v=106</b>
-    <br>(старый ярлык без ?v= кэширует старый UI)
-    <br><br>Для старта без ПК — GitHub Pages URL из README.
-    <button type="button" id="tipOk">Понятно</button>
+    <br>открой созданный ярлык — Safari запустится без адресной строки.
+    <br><br>Добавляй URL с актуальной версией:
+    <br><b id="tipUrl">http://192.168.0.247:8787/?v=107</b>
+    <button type="button" class="tkey active" id="tipOk">Понятно</button>
   </div>
 
-  <script src="gadget-core.js?v=106"></script>
-  <script src="deck-app.js?v=106"></script>
+  <script src="gadget-core.js?v=107"></script>
+  <script src="deck-app.js?v=107"></script>
 </body>
 </html>
