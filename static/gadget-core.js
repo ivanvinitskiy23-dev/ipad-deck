@@ -113,39 +113,24 @@
       url: "https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8"
     },
     {
-      id: "star_cinema", name: "Star Cinema",
-      /* Star Cinema (RU/UKR movies & series, DigiCert TLS 1.2, works on iOS 9 without PC) */
-      url: "https://dash2.antik.sk/live/test_star_cinema_atktv/playlist.m3u8"
-    },
-    {
-      id: "star_family", name: "Star Family",
-      /* Star Family (RU/UKR family cinema & series, DigiCert TLS 1.2, works on iOS 9 without PC) */
-      url: "https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8"
-    },
-    {
-      id: "oneplusone", name: "1+1",
-      /* 1+1 Marafon UA (DigiCert TLS 1.2, works on iOS 9 without PC) */
-      url: "https://dash2.antik.sk/live/1plus1_marathon/playlist.m3u8"
-    },
-    {
-      id: "kvartal", name: "Квартал TV",
-      /* Kvartal TV (UA comedy/entertainment, DigiCert TLS 1.2) */
-      url: "https://dash2.antik.sk/live/kvartal_tv/playlist.m3u8"
+      id: "rtvi", name: "RTVi",
+      /* RTVi US (Russian-speaking international TV, HLS v3, Amazon RSA TLS 1.2) */
+      url: "https://amg17233-amg17233c1-wisptv-us-6409.playouts.now.amagi.tv/playlist.m3u8"
     },
     {
       id: "sonce", name: "Сонце",
-      /* Sonce UA (entertainment, shows, series, GlobalSign TLS 1.2) */
+      /* Sonce UA (entertainment, shows, series, HLS v3, GlobalSign TLS 1.2) */
       url: "https://ext.cdn.nashnet.tv/228.0.0.165/index.m3u8"
     },
     {
-      id: "dim", name: "ДІМ",
-      /* Telekanal DIM (UA/RU shows & cinema, DigiCert TLS 1.2) */
-      url: "https://dash2.antik.sk/live/telekanal_dim/playlist.m3u8"
+      id: "megogo_music", name: "Megogo Music",
+      /* Megogo Music UA (HLS v3, GlobalSign TLS 1.2) */
+      url: "https://ext.cdn.nashnet.tv/228.0.2.214/index.m3u8"
     },
     {
-      id: "megogo_music", name: "Megogo Music",
-      /* Megogo Music UA (GlobalSign TLS 1.2) */
-      url: "https://ext.cdn.nashnet.tv/228.0.2.214/index.m3u8"
+      id: "kanal24", name: "24 Канал",
+      /* 24 Kanal UA (HLS v3, GoDaddy TLS 1.2) */
+      url: "https://streamvideol1.luxnet.ua/news24/smil:news24.stream.smil/playlist.m3u8"
     },
     {
       id: "moviesphere", name: "MovieSphere",
