@@ -1,6 +1,6 @@
-/* Qwiqly Deck — Pistachio Luxury Edition (v111) — Strict ES5 for iPad 2 (iOS 9 Safari) */
+/* Qwiqly Deck — Pistachio Luxury Edition (v112) — Strict ES5 for iPad 2 (iOS 9 Safari) */
 (function () {
-  var APP_VER = 111;
+  var APP_VER = 112;
   var GC = window.GadgetCore;
 
   var SVG_NS = "http://www.w3.org/2000/svg";

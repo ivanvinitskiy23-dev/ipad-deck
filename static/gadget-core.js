@@ -113,35 +113,34 @@
       url: "https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8"
     },
     {
-      id: "viasat_action", name: "Viasat Action",
-      /* Viasat Kino Action (RU/UKR/ENG audio, proxied via hub for iOS 9 UA) */
-      url: "http://138.201.201.47/playlist.php?id=viasat_action",
-      url2: "https://live.antenna-tv.com/komedii-boeviki/index.m3u8",
-      proxy: true
-    },
-    {
-      id: "viasat_comedy", name: "Viasat Comedy",
-      /* Viasat Kino Comedy (RU/UKR/ENG audio, proxied via hub) */
-      url: "http://138.201.201.47/playlist.php?id=viasat_comedy",
-      url2: "https://live.antenna-tv.com/komedii/index.m3u8",
-      proxy: true
-    },
-    {
-      id: "viasat_world", name: "Viasat World",
-      /* Viasat Kino World (576p RU/UKR audio, proxied via hub) */
-      url: "http://138.201.201.47/playlist.php?id=viasat_world",
-      url2: "http://195.189.60.253/118/index.m3u8",
-      proxy: true
-    },
-    {
       id: "antenna_action", name: "Кино Боевик",
-      /* Antenna Action Comedies (RU, HTTPS direct) */
+      /* Antenna Action Comedies (RU, direct HTTPS TLS 1.2, works without PC) */
       url: "https://live.antenna-tv.com/komedii-boeviki/index.m3u8"
     },
     {
       id: "antenna_crime", name: "Кино Криминал",
-      /* Antenna Crime & Thrillers (RU, HTTPS direct) */
+      /* Antenna Crime & Thrillers (RU, direct HTTPS TLS 1.2, works without PC) */
       url: "https://live.antenna-tv.com/kriminal-film/index.m3u8"
+    },
+    {
+      id: "antenna_comedy", name: "Кино Комедия",
+      /* Antenna Comedies (RU, direct HTTPS TLS 1.2, works without PC) */
+      url: "https://live.antenna-tv.com/komedii/index.m3u8"
+    },
+    {
+      id: "antenna_horror", name: "Кино Ужасы",
+      /* Antenna Horror (RU, direct HTTPS TLS 1.2, works without PC) */
+      url: "https://live.antenna-tv.com/uzhasy/index.m3u8"
+    },
+    {
+      id: "antenna_cartoons", name: "Мультфильмы",
+      /* Antenna Cartoons (RU, direct HTTPS TLS 1.2, works without PC) */
+      url: "https://live.antenna-tv.com/multfilmy/index.m3u8"
+    },
+    {
+      id: "novosilky_ua", name: "Кино UA",
+      /* Novosilky TV 720p (UA, direct HTTPS TLS 1.2, works without PC) */
+      url: "https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8"
     },
     {
       id: "moviesphere", name: "MovieSphere",
