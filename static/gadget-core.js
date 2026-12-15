@@ -113,38 +113,38 @@
       url: "https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8"
     },
     {
-      id: "antenna_action", name: "Кино Боевик",
-      /* Antenna Action Comedies (RU, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://live.antenna-tv.com/komedii-boeviki/index.m3u8"
+      id: "star_cinema", name: "Star Cinema",
+      /* Star Cinema (RU/UKR movies & series, DigiCert TLS 1.2, works on iOS 9 without PC) */
+      url: "https://dash2.antik.sk/live/test_star_cinema_atktv/playlist.m3u8"
     },
     {
-      id: "antenna_crime", name: "Кино Криминал",
-      /* Antenna Crime & Thrillers (RU, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://live.antenna-tv.com/kriminal-film/index.m3u8"
+      id: "star_family", name: "Star Family",
+      /* Star Family (RU/UKR family cinema & series, DigiCert TLS 1.2) */
+      url: "https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8"
     },
     {
-      id: "antenna_comedy", name: "Кино Комедия",
-      /* Antenna Comedies (RU, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://live.antenna-tv.com/komedii/index.m3u8"
+      id: "kvartal", name: "Квартал TV",
+      /* Kvartal TV (UA comedy/entertainment, DigiCert TLS 1.2) */
+      url: "https://dash2.antik.sk/live/kvartal_tv/playlist.m3u8"
     },
     {
-      id: "antenna_horror", name: "Кино Ужасы",
-      /* Antenna Horror (RU, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://live.antenna-tv.com/uzhasy/index.m3u8"
+      id: "sonce", name: "Сонце",
+      /* Sonce UA (entertainment, shows, series, GlobalSign TLS 1.2) */
+      url: "https://ext.cdn.nashnet.tv/228.0.0.165/index.m3u8"
     },
     {
-      id: "antenna_cartoons", name: "Мультфильмы",
-      /* Antenna Cartoons (RU, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://live.antenna-tv.com/multfilmy/index.m3u8"
+      id: "dim", name: "ДІМ",
+      /* Telekanal DIM (UA/RU shows & cinema, DigiCert TLS 1.2) */
+      url: "https://dash2.antik.sk/live/telekanal_dim/playlist.m3u8"
     },
     {
-      id: "novosilky_ua", name: "Кино UA",
-      /* Novosilky TV 720p (UA, direct HTTPS TLS 1.2, works without PC) */
-      url: "https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8"
+      id: "megogo_music", name: "Megogo Music",
+      /* Megogo Music UA (GlobalSign TLS 1.2) */
+      url: "https://ext.cdn.nashnet.tv/228.0.2.214/index.m3u8"
     },
     {
       id: "moviesphere", name: "MovieSphere",
-      /* Lionsgate MovieSphere (EN, Amagi UK -> US fallback) */
+      /* Lionsgate MovieSphere (EN, Amagi Amazon RSA TLS 1.2) */
       url: "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
       url2: "https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8"
     }
