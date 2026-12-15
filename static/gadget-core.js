@@ -123,6 +123,11 @@
       url: "https://op-flashcon-digdayahd-1.dens.tv/h/h305/stream.m3u8"
     },
     {
+      id: "etv_plus", name: "ETV+",
+      /* ETV+ 720p (Sectigo TLS 1.2, works on iOS 9 without PC) */
+      url: "https://sb.err.ee/live/etvpluss.m3u8"
+    },
+    {
       id: "kvartal", name: "Квартал TV",
       /* Kvartal TV (UA comedy/entertainment, DigiCert TLS 1.2) */
       url: "https://dash2.antik.sk/live/kvartal_tv/playlist.m3u8"
