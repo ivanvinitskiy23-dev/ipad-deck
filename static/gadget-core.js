@@ -118,9 +118,9 @@
       url: "https://dash2.antik.sk/live/test_star_cinema_atktv/playlist.m3u8"
     },
     {
-      id: "star_family", name: "Star Family",
-      /* Star Family (RU/UKR family cinema & series, DigiCert TLS 1.2) */
-      url: "https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8"
+      id: "inter", name: "Інтер+",
+      /* Inter+ HD (Sectigo TLS 1.2, works on iOS 9 without PC) */
+      url: "https://op-flashcon-digdayahd-1.dens.tv/h/h305/stream.m3u8"
     },
     {
       id: "kvartal", name: "Квартал TV",
