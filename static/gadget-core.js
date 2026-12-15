@@ -113,30 +113,41 @@
       url: "https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8"
     },
     {
+      id: "viasat_action", name: "Viasat Action",
+      /* Viasat Kino Action (RU/UKR/ENG audio, proxied via hub for iOS 9 UA) */
+      url: "http://138.201.201.47/playlist.php?id=viasat_action",
+      url2: "https://live.antenna-tv.com/komedii-boeviki/index.m3u8",
+      proxy: true
+    },
+    {
+      id: "viasat_comedy", name: "Viasat Comedy",
+      /* Viasat Kino Comedy (RU/UKR/ENG audio, proxied via hub) */
+      url: "http://138.201.201.47/playlist.php?id=viasat_comedy",
+      url2: "https://live.antenna-tv.com/komedii/index.m3u8",
+      proxy: true
+    },
+    {
+      id: "viasat_world", name: "Viasat World",
+      /* Viasat Kino World (576p RU/UKR audio, proxied via hub) */
+      url: "http://138.201.201.47/playlist.php?id=viasat_world",
+      url2: "http://195.189.60.253/118/index.m3u8",
+      proxy: true
+    },
+    {
+      id: "antenna_action", name: "Кино Боевик",
+      /* Antenna Action Comedies (RU, HTTPS direct) */
+      url: "https://live.antenna-tv.com/komedii-boeviki/index.m3u8"
+    },
+    {
+      id: "antenna_crime", name: "Кино Криминал",
+      /* Antenna Crime & Thrillers (RU, HTTPS direct) */
+      url: "https://live.antenna-tv.com/kriminal-film/index.m3u8"
+    },
+    {
       id: "moviesphere", name: "MovieSphere",
-      /* Lionsgate MovieSphere (Amagi UK -> US fallback) */
+      /* Lionsgate MovieSphere (EN, Amagi UK -> US fallback) */
       url: "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
       url2: "https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8"
-    },
-    {
-      id: "outersphere", name: "OuterSphere",
-      /* Lionsgate OuterSphere Sci-Fi & Action (CloudFront) */
-      url: "https://d3o593mz1glx8d.cloudfront.net/OuterSphere_US.m3u8"
-    },
-    {
-      id: "dust", name: "DUST Sci-Fi",
-      /* DUST Modern Sci-Fi Cinema (CloudFront) */
-      url: "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8"
-    },
-    {
-      id: "mytime", name: "MyTime",
-      /* MyTime Movie Network UK (Amagi) */
-      url: "https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8"
-    },
-    {
-      id: "gravitas", name: "Gravitas",
-      /* Gravitas Modern Movies (CloudFront) */
-      url: "https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8"
     }
   ];
 
@@ -153,6 +164,16 @@
     smooth: "jazz", smoothuk: "jazz",
     metal: "rock"
   };
+
+  function b64UrlEncode(str) {
+    var b64 = "";
+    try {
+      b64 = window.btoa(unescape(encodeURIComponent(String(str || ""))));
+    } catch (e) {
+      b64 = "";
+    }
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
 
   function trimSlash(s) {
     return String(s || "").replace(/\/+$/, "");
@@ -1553,6 +1574,7 @@
     getHubBase: getHubBase,
     setHubBase: setHubBase,
     apiUrl: apiUrl,
+    b64UrlEncode: b64UrlEncode,
     isLikelyHubOrigin: isLikelyHubOrigin,
     isMixedContentHub: isMixedContentHub,
     canUseHubApi: canUseHubApi,

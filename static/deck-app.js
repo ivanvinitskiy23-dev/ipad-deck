@@ -1,6 +1,6 @@
-/* Qwiqly Deck — Pistachio Luxury Edition (v110) — Strict ES5 for iPad 2 (iOS 9 Safari) */
+/* Qwiqly Deck — Pistachio Luxury Edition (v111) — Strict ES5 for iPad 2 (iOS 9 Safari) */
 (function () {
-  var APP_VER = 110;
+  var APP_VER = 111;
   var GC = window.GadgetCore;
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -1809,8 +1809,21 @@
     clearCsLiveBar();
     var ch = GC.musicChannelById(GC.getMusicTvId());
     if (!ch || !ch.url) return;
-    var urls = [ch.url];
-    if (ch.url2 && ch.url2 !== ch.url) urls.push(ch.url2);
+    var useHub = !!(ch.proxy && GC.canUseHubApi && GC.canUseHubApi() && GC.b64UrlEncode);
+    var urls = [];
+    if (useHub) {
+      urls.push(GC.apiUrl("/api/cs/fetch?u=" + encodeURIComponent(GC.b64UrlEncode(ch.url))));
+    } else if (!ch.proxy) {
+      urls.push(ch.url);
+    }
+    if (ch.url2 && ch.url2 !== ch.url) {
+      if (useHub && ch.url2.indexOf("http://") === 0) {
+        urls.push(GC.apiUrl("/api/cs/fetch?u=" + encodeURIComponent(GC.b64UrlEncode(ch.url2))));
+      } else {
+        urls.push(ch.url2);
+      }
+    }
+    if (!urls.length) urls.push(ch.url);
     var tryIdx = 0;
     var gen = ++musicTvPlayGen;
     function tryOne() {

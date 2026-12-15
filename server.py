@@ -2220,7 +2220,7 @@ def _cs_http_get(url: str, timeout: float = 12.0) -> tuple[int, bytes, str]:
     req = Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
             "Accept": "*/*",
         },
         method="GET",
@@ -2242,11 +2242,22 @@ def _cs_http_get(url: str, timeout: float = 12.0) -> tuple[int, bytes, str]:
 
 def _rewrite_m3u8(text: str, base_url: str) -> str:
     """Point every media URI in the playlist back through the hub proxy."""
+    def _proxy_attr_uri(match: re.Match[str]) -> str:
+        abs_u = urljoin(base_url, match.group(1))
+        tok = quote(_b64url_encode(abs_u), safe="")
+        return f'URI="/api/cs/fetch?u={tok}"'
+
     lines_out: list[str] = []
     for line in text.splitlines():
         stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
+        if not stripped:
             lines_out.append(line.rstrip("\r"))
+            continue
+        if stripped.startswith("#"):
+            if 'URI="' in line:
+                lines_out.append(re.sub(r'URI="([^"]+)"', _proxy_attr_uri, line.rstrip("\r")))
+            else:
+                lines_out.append(line.rstrip("\r"))
             continue
         abs_url = urljoin(base_url, stripped)
         token = quote(_b64url_encode(abs_url), safe="")
@@ -2418,6 +2429,8 @@ _CS_PROXY_HOST_SUFFIXES = (
     ".cloudfront.net",
     ".akamaized.net",
     ".fastly.net",
+    "138.201.201.47",
+    "195.189.60.253",
 )
 
 
