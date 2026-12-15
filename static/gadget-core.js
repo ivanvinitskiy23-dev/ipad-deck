@@ -118,14 +118,14 @@
       url: "https://dash2.antik.sk/live/test_star_cinema_atktv/playlist.m3u8"
     },
     {
-      id: "inter", name: "Інтер+",
-      /* Inter+ HD (Sectigo TLS 1.2, works on iOS 9 without PC) */
-      url: "https://op-flashcon-digdayahd-1.dens.tv/h/h305/stream.m3u8"
+      id: "star_family", name: "Star Family",
+      /* Star Family (RU/UKR family cinema & series, DigiCert TLS 1.2, works on iOS 9 without PC) */
+      url: "https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8"
     },
     {
-      id: "etv_plus", name: "ETV+",
-      /* ETV+ 720p (Sectigo TLS 1.2, works on iOS 9 without PC) */
-      url: "https://sb.err.ee/live/etvpluss.m3u8"
+      id: "oneplusone", name: "1+1",
+      /* 1+1 Marafon UA (DigiCert TLS 1.2, works on iOS 9 without PC) */
+      url: "https://dash2.antik.sk/live/1plus1_marathon/playlist.m3u8"
     },
     {
       id: "kvartal", name: "Квартал TV",
