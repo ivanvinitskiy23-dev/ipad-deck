@@ -113,31 +113,30 @@
       url: "https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8"
     },
     {
-      id: "kino_ua", name: "Кино UA",
-      /* FilmUADrama (UA) — Novosilky TV (UA 720p) as fallback */
-      url: "https://dash2.antik.sk/live/test_film_drama_atktv/playlist.m3u8",
-      url2: "https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8"
+      id: "moviesphere", name: "MovieSphere",
+      /* Lionsgate MovieSphere (Amagi UK -> US fallback) */
+      url: "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
+      url2: "https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8"
     },
     {
-      id: "action", name: "Action",
-      /* Pluto TV Action Movies */
-      url: "https://jmp2.uk/plu-561d7d484dc7c8770484914a.m3u8",
-      url2: "https://jmp2.uk/plu-68487fb3f212bedacf5a53e3.m3u8"
+      id: "outersphere", name: "OuterSphere",
+      /* Lionsgate OuterSphere Sci-Fi & Action (CloudFront) */
+      url: "https://d3o593mz1glx8d.cloudfront.net/OuterSphere_US.m3u8"
     },
     {
-      id: "scifi", name: "Sci-Fi",
-      /* Pluto TV Sci-Fi / Classic Cinema */
-      url: "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8"
+      id: "dust", name: "DUST Sci-Fi",
+      /* DUST Modern Sci-Fi Cinema (CloudFront) */
+      url: "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8"
     },
     {
-      id: "thriller", name: "Thriller",
-      /* Pluto TV Thrillers */
-      url: "https://jmp2.uk/plu-5b4e69e08291147bd04a9fd7.m3u8"
+      id: "mytime", name: "MyTime",
+      /* MyTime Movie Network UK (Amagi) */
+      url: "https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8"
     },
     {
-      id: "movies90", name: "Кино 90s",
-      /* Pluto TV 90s Throwback Movies */
-      url: "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8"
+      id: "gravitas", name: "Gravitas",
+      /* Gravitas Modern Movies (CloudFront) */
+      url: "https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8"
     }
   ];
 
