@@ -1,6 +1,6 @@
 /* Qwiqly Deck — Pistachio Luxury Edition (v117) — Strict ES5 for iPad 2 (iOS 9 Safari) */
 (function () {
-  var APP_VER = 117;
+  var APP_VER = 118;
   var GC = window.GadgetCore;
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -353,6 +353,7 @@
       var inp = document.getElementById("hubInput");
       var v = inp ? inp.value.replace(/^\s+|\s+$/g, "") : "";
       if (GC) GC.setHubBase(v);
+      syncHubOpenLink();
       toast("адрес сохранён");
       failCount = 0;
       if (GC && GC.isMixedContentHub()) {
@@ -364,16 +365,41 @@
     };
   }
 
+  var DEFAULT_HUB = "http://192.168.0.247:8787";
+
+  function hubDeckUrl() {
+    var base = (GC && GC.getHubBase()) || DEFAULT_HUB;
+    base = String(base || "").replace(/^\s+|\s+$/g, "").replace(/\/$/, "");
+    if (!base) return "";
+    if (!/^https?:\/\//i.test(base)) base = "http://" + base;
+    return base + "/?v=" + APP_VER;
+  }
+
+  function syncHubOpenLink() {
+    var a = document.getElementById("hubOpen");
+    if (!a) return;
+    var url = hubDeckUrl();
+    if (url) a.href = url;
+    /* Home-screen icon and HTTPS page cannot leave via location.href on iOS 9. */
+    if (isStandalone() || location.protocol === "https:") a.target = "_blank";
+    else a.target = "_self";
+  }
+
   function goToHubDeck() {
-    var base = GC ? GC.getHubBase() : "";
-    if (!base) {
+    var url = hubDeckUrl();
+    if (!url) {
       toast("укажи адрес хаба");
       setMeta("<b>нет адреса хаба</b><br>SYS → Сохранить подключение");
       return false;
     }
-    var url = base + "/?v=" + APP_VER;
+    syncHubOpenLink();
+    var a = document.getElementById("hubOpen");
     toast("открываю DECK…");
-    setTimeout(function () { location.href = url; }, 120);
+    if (a && a.click) {
+      a.click();
+      return true;
+    }
+    location.href = url;
     return true;
   }
 
@@ -409,15 +435,13 @@
 
   var modeDeckBtn = document.getElementById("modeDeckBtn");
   if (modeDeckBtn) {
-    modeDeckBtn.onclick = function (e) {
-      if (!drawerTapOk()) { if (e && e.preventDefault) e.preventDefault(); return; }
+    modeDeckBtn.onclick = function () {
       pickMode("deck");
     };
   }
   var modeSoloBtn = document.getElementById("modeSoloBtn");
   if (modeSoloBtn) {
-    modeSoloBtn.onclick = function (e) {
-      if (!drawerTapOk()) { if (e && e.preventDefault) e.preventDefault(); return; }
+    modeSoloBtn.onclick = function () {
       pickMode("solo");
     };
   }
@@ -2194,6 +2218,7 @@
 
   /* ── Boot Sequence ───────────────────────────────────────────── */
   hideChrome();
+  syncHubOpenLink();
   syncVolumeUI(50, false);
   initRadioUI();
   initMusicTvUI();

@@ -16,7 +16,7 @@ import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urlencode, urljoin, urlparse
@@ -2668,22 +2668,69 @@ class DeckServer(ThreadingHTTPServer):
 
 
 def open_firewall_hint(port: int) -> None:
+    """Open the live port. An older rule named 'iPad Deck Hub' is stuck on 8080,
+    and `netsh add` with that same name is a no-op — so 8787 never got a hole."""
     if platform.system() != "Windows":
         return
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    for p in (port, 8080):
+        name = "iPad Deck Hub %s" % p
+        try:
+            subprocess.run(
+                ["netsh", "advfirewall", "firewall", "delete", "rule", "name=%s" % name],
+                capture_output=True, text=True, check=False, creationflags=flags,
+            )
+            subprocess.run(
+                [
+                    "netsh", "advfirewall", "firewall", "add", "rule",
+                    "name=%s" % name, "dir=in", "action=allow",
+                    "protocol=TCP", "localport=%s" % p,
+                    "profile=private,domain,public", "enable=yes",
+                ],
+                capture_output=True, text=True, check=False, creationflags=flags,
+            )
+        except OSError:
+            pass
+
+
+class LegacyPortRedirect(BaseHTTPRequestHandler):
+    """Old iPad home-screen icons still point at :8080, where nothing listens."""
+
+    def _go(self) -> None:
+        host = (self.headers.get("Host") or "127.0.0.1").split(":")[0] or "127.0.0.1"
+        loc = "http://%s:%s%s" % (host, PORT, self.path or "/")
+        body = ("Moved to %s\n" % loc).encode("ascii", "replace")
+        try:
+            self.send_response(302)
+            self.send_header("Location", loc)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout):
+            pass
+
+    def do_GET(self) -> None:  # noqa: N802
+        self._go()
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self._go()
+
+    def log_message(self, fmt: str, *args) -> None:
+        return
+
+
+def start_legacy_redirect(port: int = 8080) -> None:
+    if port == PORT:
+        return
     try:
-        subprocess.run(
-            [
-                "netsh", "advfirewall", "firewall", "add", "rule",
-                "name=iPad Deck Hub", "dir=in", "action=allow",
-                "protocol=TCP", f"localport={port}",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-    except OSError:
-        pass
+        srv = ThreadingHTTPServer((HOST, port), LegacyPortRedirect)
+    except OSError as exc:
+        print(f"  :{port} redirect skipped ({exc})")
+        return
+    threading.Thread(target=srv.serve_forever, daemon=True, name="legacy-%s" % port).start()
+    print(f"  Legacy:  http://<ip>:{port}/  ->  :{PORT}")
 
 
 def _tg_load_config() -> dict | None:
@@ -3033,6 +3080,7 @@ def main() -> None:
     start_now_playing_worker()
     start_tg_bot_worker()
     open_firewall_hint(PORT)
+    start_legacy_redirect(8080)
     try:
         httpd = DeckServer((HOST, PORT), DeckHandler)
     except OSError as exc:
